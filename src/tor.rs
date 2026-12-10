@@ -478,7 +478,7 @@ mod tests {
     #[test]
     fn takes_arti_settings() {
         let table = |text: &str| text.parse::<toml::Table>().unwrap();
-        let dir = Path::new("/var/lib/sbc-nostr-relay/tor");
+        let dir = Path::new("/var/lib/nostr-buzz-relay/tor");
         assert!(client_config(dir, table("")).is_ok());
         assert!(client_config(dir, table("vanguards.mode = \"full\"")).is_ok());
         assert!(

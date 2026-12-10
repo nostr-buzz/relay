@@ -8,8 +8,12 @@ pub const ICON: &[u8] = include_bytes!("../assets/icon.png");
 pub const BANNER: &[u8] = include_bytes!("../assets/banner.jpg");
 pub(crate) const FONTS: &[(&str, &[u8])] = &[
     (
-        "/fonts/bricolage-grotesque.woff2",
-        include_bytes!("../assets/fonts/bricolage-grotesque.woff2"),
+        "/fonts/poppins-bold.woff2",
+        include_bytes!("../assets/fonts/poppins-bold.woff2"),
+    ),
+    (
+        "/fonts/poppins-extrabold.woff2",
+        include_bytes!("../assets/fonts/poppins-extrabold.woff2"),
     ),
     (
         "/fonts/inter-display-medium.woff2",
@@ -24,7 +28,7 @@ pub(crate) const FONTS: &[(&str, &[u8])] = &[
         include_bytes!("../assets/fonts/vazirmatn-arabic.woff2"),
     ),
 ];
-pub(crate) const NAME: &str = "SBC Nostr Relay";
+pub(crate) const NAME: &str = "nostr.buzz Relay";
 
 /// The URL of an asset served at `path` on the host at `public_url`.
 pub fn asset_url(public_url: &str, path: &str) -> String {
@@ -165,13 +169,15 @@ pub(crate) fn render_with_membership(info: &Value, relay_url: &str, managed: boo
         .unwrap_or_default();
 
     format!(
-        r#"<!DOCTYPE html>
+        r##"<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{name}</title>
   <link rel="icon" href="/favicon.ico">
+  <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131313" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{name}">
   <meta name="twitter:card" content="{card}">
@@ -200,11 +206,11 @@ pub(crate) fn render_with_membership(info: &Value, relay_url: &str, managed: boo
   <script>{SCRIPT}</script>
 </body>
 </html>
-"#
+"##
     )
 }
 
-pub const REPOSITORY: &str = "https://github.com/sbc-apps/sbc-nostr-relay";
+pub const REPOSITORY: &str = "https://github.com/nostr-buzz/relay";
 
 const STYLE: &str = include_str!("../assets/landing.css");
 

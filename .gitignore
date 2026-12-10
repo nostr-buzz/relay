@@ -2,8 +2,8 @@
 /target/
 /dist/
 
-# Local relay config and LMDB data; start from sbc-nostr-relay.example.toml
-/sbc-nostr-relay.toml
+# Local relay config and LMDB data; start from nostr-buzz-relay.example.toml
+/nostr-buzz-relay.toml
 *.mdb
 # ...but keep the vendored LMDB crate's test fixtures
 !/vendor/**/*.mdb

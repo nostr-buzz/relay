@@ -4,6 +4,20 @@ Release notes, one section per version.
 
 ## [Unreleased]
 
+- Rebranded the relay as nostr.buzz Relay. The landing page, administration
+  console, and membership form use the nostr.buzz bee, app icon, and a new
+  banner, in honey on warm paper or on charcoal to follow the system's light
+  or dark theme. Poppins replaces Bricolage Grotesque as the display font.
+- The binary, Linux packages, systemd service, system user, and default config
+  and data paths are now `nostr-buzz-relay`, and Prometheus metrics use the
+  `nostr_buzz_relay_` prefix. The container's read-only write policy is
+  `/usr/local/bin/nostr-buzz-relay-read-only`. See the README for migration
+  steps from SBC Nostr Relay.
+- The NIP-11 `software` default and the landing page link to
+  https://github.com/nostr-buzz/relay.
+- Administrators sign in once more after upgrading, as the administration
+  session cookie is now `__Host-nostr_buzz_relay_admin`.
+
 ## [2.6.3]
 
 - Add an administrator sign-in link to the managed relay homepage.

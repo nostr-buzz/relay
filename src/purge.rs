@@ -154,7 +154,7 @@ fn plan_filter(
     Ok(plan)
 }
 
-/// Carry out every pending deletion now, flat out, as `sbc-nostr-relay delete`
+/// Carry out every pending deletion now, flat out, as `nostr-buzz-relay delete`
 /// does with no relay running, telling `tell` what went, and `progress`
 /// how many events so far. Returns how many. With `threads`, the store
 /// again, a sweep is read ahead of on threads of their own.

@@ -11,38 +11,49 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("/fonts/bricolage-grotesque.woff2") format("woff2");
-  font-weight: 600 700;
+  font-family: Poppins;
+  src: url("/fonts/poppins-bold.woff2") format("woff2");
+  font-weight: 700;
   font-display: swap;
 }
-:root { --sbc-font: "Inter Display", system-ui, sans-serif; --sbc-heading: "Bricolage Grotesque", var(--sbc-font); }
+@font-face {
+  font-family: Poppins;
+  src: url("/fonts/poppins-extrabold.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+:root { --buzz-font: "Inter Display", system-ui, sans-serif; --buzz-heading: Poppins, var(--buzz-font); }
 
+/* nostr.buzz: honey on warm paper, and on charcoal in the dark. */
 :root {
   color-scheme: light dark;
-  --login-background: #edf1f6;
+  --login-background: #f7f4ee;
   --login-surface: #ffffff;
-  --login-input: #f7f9fc;
-  --login-text: #101d33;
-  --login-muted: #4b596e;
-  --login-line: #c7d3e3;
-  --login-blue: #254fc7;
-  --login-blue-hover: #1e40ab;
-  --login-focus: #486fe0;
+  --login-input: #faf7f1;
+  --login-text: #1c1917;
+  --login-muted: #5f5852;
+  --login-line: #e2d9cb;
+  --login-field-line: #9a8b7b;
+  --login-honey: #fbbf24;
+  --login-honey-hover: #f59e0b;
+  --login-on-honey: #1a1612;
+  --login-focus: #d97706;
   --login-alert: #8c2332;
   --login-alert-bg: #fff1f3;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --login-background: #071224;
-    --login-surface: #101f37;
-    --login-input: #0b182d;
-    --login-text: #f5f8ff;
-    --login-muted: #b6c5da;
-    --login-line: #536987;
-    --login-blue: #406ae4;
-    --login-blue-hover: #3459c9;
-    --login-focus: #a2b9ff;
+    --login-background: #131313;
+    --login-surface: #1c1c1c;
+    --login-input: #161616;
+    --login-text: #f5f3ef;
+    --login-muted: #aca8a0;
+    --login-line: #2e2e2e;
+    --login-field-line: #6b655c;
+    --login-honey: #fbbf24;
+    --login-honey-hover: #fcd34d;
+    --login-on-honey: #1a1612;
+    --login-focus: #fcd34d;
     --login-alert: #ffd1d8;
     --login-alert-bg: #431e30;
   }
@@ -58,8 +69,10 @@ body.operator-login { margin: 0; }
   place-items: center;
   padding: clamp(1rem, 5vw, 4rem);
   color: var(--login-text);
-  background: var(--login-background);
-  font-family: var(--sbc-font, "Inter Display", system-ui, sans-serif);
+  background:
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgb(251 191 36 / 0.14), transparent 70%),
+    var(--login-background);
+  font-family: var(--buzz-font, "Inter Display", system-ui, sans-serif);
 }
 
 .operator-login__card {
@@ -71,9 +84,10 @@ body.operator-login { margin: 0; }
   border-radius: clamp(1.25rem, 3vw, 2rem);
   overflow: hidden;
   background: var(--login-surface);
-  box-shadow: 0 32px 85px -58px #02081cd9;
+  box-shadow: 0 32px 85px -58px #0c0a08d9;
 }
 
+/* The bee from the relay's own banner, kept clear of the text below it. */
 .operator-login__brand {
   display: flex;
   flex-direction: column;
@@ -81,29 +95,38 @@ body.operator-login { margin: 0; }
   gap: clamp(2rem, 6vw, 6rem);
   padding: clamp(1.5rem, 4vw, 3.25rem);
   background:
-    radial-gradient(ellipse at 96% 94%, #3459ca 0%, transparent 55%),
-    radial-gradient(ellipse at 0 0, #254f8a 0%, transparent 52%),
-    linear-gradient(142deg, #102747, #06132a 72%);
+    linear-gradient(to top, #131313 0%, rgb(19 19 19 / 0.82) 34%, rgb(19 19 19 / 0) 70%),
+    url("/banner.jpg") 82% 38% / cover no-repeat,
+    #131313;
   color: #fff;
 }
 
 .operator-login__brand small {
-  color: #d8e5fc;
+  color: #d6d1c9;
   font-weight: 600;
 }
 
-.operator-login__logo { display: block; inline-size: 3rem; block-size: 3rem; object-fit: contain; }
+.operator-login__logo {
+  display: block;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: .85rem;
+  object-fit: contain;
+  box-shadow: 0 10px 28px -12px rgb(251 191 36 / 0.55);
+}
 
 .operator-login__name {
   display: block;
   max-inline-size: 11ch;
   margin-block-end: .65rem;
-  font-family: var(--sbc-heading, "Bricolage Grotesque", system-ui, sans-serif);
-  font-size: clamp(2.2rem, 4.5vw, 4rem);
-  font-weight: 700;
-  line-height: .99;
-  letter-spacing: -.045em;
+  font-family: var(--buzz-heading, Poppins, system-ui, sans-serif);
+  font-size: clamp(2.2rem, 4.5vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -.04em;
 }
+
+.operator-login__buzz { color: #fbbf24; }
 
 .operator-login__form-area {
   display: grid;
@@ -115,8 +138,8 @@ body.operator-login { margin: 0; }
 
 .operator-login__form-area h1 {
   color: var(--login-text);
-  font: 700 clamp(1.9rem, 3.5vw, 2.95rem)/1.05 var(--sbc-heading, "Bricolage Grotesque", system-ui, sans-serif);
-  letter-spacing: -.04em;
+  font: 700 clamp(1.9rem, 3.5vw, 2.75rem)/1.08 var(--buzz-heading, Poppins, system-ui, sans-serif);
+  letter-spacing: -.035em;
   margin: 0;
 }
 
@@ -141,8 +164,8 @@ body.operator-login { margin: 0; }
   min-inline-size: 0;
   min-block-size: 3.2rem;
   padding: .65rem .8rem;
-  border: 1px solid var(--login-line);
-  border-radius: .65rem;
+  border: 1px solid var(--login-field-line);
+  border-radius: .75rem;
   background: var(--login-input);
   color: var(--login-text);
   font: inherit;
@@ -154,15 +177,16 @@ body.operator-login { margin: 0; }
   min-block-size: 3.15rem;
   padding: .7rem 1rem;
   border: 0;
-  border-radius: .65rem;
-  color: #fff;
-  background: var(--login-blue);
+  border-radius: 999px;
+  color: var(--login-on-honey);
+  background: var(--login-honey);
   cursor: pointer;
   font: inherit;
-  font-weight: 650;
+  font-weight: 700;
+  transition: background-color .15s ease;
 }
 
-.operator-login__form button:hover { background: var(--login-blue-hover); }
+.operator-login__form button:hover { background: var(--login-honey-hover); }
 .operator-login__form button:disabled { opacity: .75; cursor: wait; }
 
 .operator-login :is(input, button, a, summary):focus-visible {
@@ -171,6 +195,7 @@ body.operator-login { margin: 0; }
 }
 
 .operator-login__back { color: var(--login-muted); text-underline-offset: .22em; font-size: .9rem; }
+.operator-login__back:hover { color: var(--login-text); }
 .operator-login__alert { margin: 0; padding: .7rem .85rem; border-radius: .6rem; color: var(--login-alert); background: var(--login-alert-bg); }
 .membership-invite > summary { cursor: pointer; padding-block: .55rem; font-weight: 650; }
 .membership-invite > label { margin-block-start: .4rem; }
@@ -179,7 +204,11 @@ body.operator-login { margin: 0; }
 
 @media (max-width: 720px) {
   .operator-login__card { grid-template-columns: minmax(0, 1fr); min-block-size: auto; }
-  .operator-login__brand { gap: 1.4rem; }
+  .operator-login__brand { gap: 1.4rem; min-block-size: 15rem; background-position: 0 0, 88% 42%, 0 0; }
   .operator-login__name { max-inline-size: none; }
   .operator-login__form-area { gap: 1.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .operator-login__form button { transition: none; }
 }

@@ -3,15 +3,15 @@
 # They install what an install by hand would, in the places a package belongs:
 # the binary in /usr/bin rather than /usr/local/bin, and the unit with the
 # distribution's.
-name: sbc-nostr-relay
-version: ${SBC_NOSTR_RELAY_VERSION}
-arch: ${SBC_NOSTR_RELAY_ARCH}
+name: nostr-buzz-relay
+version: ${NOSTR_BUZZ_RELAY_VERSION}
+arch: ${NOSTR_BUZZ_RELAY_ARCH}
 platform: linux
 section: net
 priority: optional
-maintainer: SBC <post@sbc.om>
+maintainer: nostr.buzz <post@sbc.om>
 description: High-performance Nostr relay on LMDB, with search and a web of trust
-homepage: https://github.com/sbc-apps/sbc-nostr-relay
+homepage: https://github.com/nostr-buzz/relay
 license: AGPL-3.0-or-later
 
 # The binary is static; systemd is for the unit, and for the scripts, which
@@ -20,48 +20,48 @@ depends:
   - systemd
 
 contents:
-  - src: sbc-nostr-relay
-    dst: /usr/bin/sbc-nostr-relay
+  - src: nostr-buzz-relay
+    dst: /usr/bin/nostr-buzz-relay
     file_info:
       mode: 0755
-  - src: sbc-nostr-relay.service
-    dst: /usr/lib/systemd/system/sbc-nostr-relay.service
+  - src: nostr-buzz-relay.service
+    dst: /usr/lib/systemd/system/nostr-buzz-relay.service
     file_info:
       mode: 0644
   - src: sysusers.conf
-    dst: /usr/lib/sysusers.d/sbc-nostr-relay.conf
+    dst: /usr/lib/sysusers.d/nostr-buzz-relay.conf
     file_info:
       mode: 0644
   - src: tmpfiles.conf
-    dst: /usr/lib/tmpfiles.d/sbc-nostr-relay.conf
+    dst: /usr/lib/tmpfiles.d/nostr-buzz-relay.conf
     file_info:
       mode: 0644
   # Never replaced on upgrade once installed; dpkg removes it on purge.
-  - src: sbc-nostr-relay.toml
-    dst: /etc/sbc-nostr-relay/sbc-nostr-relay.toml
+  - src: nostr-buzz-relay.toml
+    dst: /etc/nostr-buzz-relay/nostr-buzz-relay.toml
     type: config|noreplace
     file_info:
       mode: 0644
   - src: LICENSE
-    dst: /usr/share/doc/sbc-nostr-relay/copyright
+    dst: /usr/share/doc/nostr-buzz-relay/copyright
     packager: deb
     file_info:
       mode: 0644
   - src: LICENSE
-    dst: /usr/share/licenses/sbc-nostr-relay/LICENSE
+    dst: /usr/share/licenses/nostr-buzz-relay/LICENSE
     packager: rpm
     file_info:
       mode: 0644
-  - src: bricolage-grotesque-OFL.txt
-    dst: /usr/share/doc/sbc-nostr-relay/bricolage-grotesque-OFL.txt
+  - src: inter-OFL.txt
+    dst: /usr/share/doc/nostr-buzz-relay/inter-OFL.txt
     file_info:
       mode: 0644
-  - src: inter-OFL.txt
-    dst: /usr/share/doc/sbc-nostr-relay/inter-OFL.txt
+  - src: poppins-OFL.txt
+    dst: /usr/share/doc/nostr-buzz-relay/poppins-OFL.txt
     file_info:
       mode: 0644
   - src: vazirmatn-OFL.txt
-    dst: /usr/share/doc/sbc-nostr-relay/vazirmatn-OFL.txt
+    dst: /usr/share/doc/nostr-buzz-relay/vazirmatn-OFL.txt
     file_info:
       mode: 0644
 

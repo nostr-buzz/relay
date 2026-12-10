@@ -11,7 +11,7 @@ use crate::store::Store;
 
 use super::*;
 
-const COOKIE: &str = "__Host-sbc_relay_admin";
+const COOKIE: &str = "__Host-nostr_buzz_relay_admin";
 const SESSION_SECONDS: u32 = 28_800;
 const MAX_BODY: usize = 16_384;
 const ALL_SCOPES: &[&str] = &[
@@ -608,7 +608,7 @@ fn read(app: &App, db: &Connection, target: Target<'_>, query: &str) -> Reply<Va
     let offset = page.offset;
     Ok(match target {
         Target::Index => {
-            json!({"service":"SBC Nostr Relay", "version":"v1", "specification":"/api/v1/admin/openapi.json"})
+            json!({"service":"nostr.buzz Relay", "version":"v1", "specification":"/api/v1/admin/openapi.json"})
         }
         Target::OpenApi => serde_json::from_str(include_str!("openapi.json"))?,
         Target::Users | Target::Requests => {
@@ -650,7 +650,7 @@ fn read(app: &App, db: &Connection, target: Target<'_>, query: &str) -> Reply<Va
             app.store.read().map_err(anyhow::Error::from)?;
             json!({"status":"ready"})
         }
-        Target::Info => json!({"service":"SBC Nostr Relay","version":env!("CARGO_PKG_VERSION")}),
+        Target::Info => json!({"service":"nostr.buzz Relay","version":env!("CARGO_PKG_VERSION")}),
         Target::Stats => super::observability::statistics(&app.admin, db, &app.store)?,
         Target::History => super::observability::history(db, limit, offset)?,
         Target::Audit => {

@@ -2790,6 +2790,62 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f6b8866ec53810a9a4b3d434a29801e78c707430a9ae11c2db4b8b62bb9675a0"
 
 [[package]]
+name = "nostr-buzz-relay"
+version = "2.6.3"
+dependencies = [
+ "anyhow",
+ "arc-swap",
+ "arti-client",
+ "axum",
+ "base64 0.23.1",
+ "bech32",
+ "clap",
+ "data-encoding",
+ "futures-util",
+ "getrandom 0.4.3",
+ "hex",
+ "instant-acme",
+ "libc",
+ "lmdb-master-sys",
+ "rand 0.10.3",
+ "rcgen",
+ "ring",
+ "roaring",
+ "rusqlite",
+ "rustls",
+ "safelog",
+ "secp256k1",
+ "serde",
+ "serde_ignored",
+ "serde_json",
+ "sha2 0.11.0",
+ "subtle",
+ "tantivy",
+ "tempfile",
+ "time",
+ "tokio",
+ "tokio-rustls",
+ "tokio-tungstenite",
+ "tokio-util",
+ "toml 1.1.8+spec-1.1.0",
+ "tor-cell",
+ "tor-config",
+ "tor-config-path",
+ "tor-hscrypto",
+ "tor-hsservice",
+ "tor-keymgr",
+ "tor-llcrypto",
+ "tor-proto",
+ "tor-rtcompat",
+ "tracing",
+ "tracing-subscriber",
+ "url",
+ "vader-parity",
+ "whatlang",
+ "x509-parser",
+]
+
+[[package]]
 name = "notify"
 version = "8.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3910,62 +3966,6 @@ version = "0.5.0"
 source = "git+https://git.shakespeare.diy/npub1q3sle0kvfsehgsuexttt3ugjd8xdklxfwwkh559wxckmzddywnws6cd26p/arti.git?branch=soapbox-v2.7.0#8ddedecd3a38b5c123c869807184fc29c2df4e80"
 dependencies = [
  "web-time-compat",
-]
-
-[[package]]
-name = "sbc-nostr-relay"
-version = "2.6.3"
-dependencies = [
- "anyhow",
- "arc-swap",
- "arti-client",
- "axum",
- "base64 0.23.1",
- "bech32",
- "clap",
- "data-encoding",
- "futures-util",
- "getrandom 0.4.3",
- "hex",
- "instant-acme",
- "libc",
- "lmdb-master-sys",
- "rand 0.10.3",
- "rcgen",
- "ring",
- "roaring",
- "rusqlite",
- "rustls",
- "safelog",
- "secp256k1",
- "serde",
- "serde_ignored",
- "serde_json",
- "sha2 0.11.0",
- "subtle",
- "tantivy",
- "tempfile",
- "time",
- "tokio",
- "tokio-rustls",
- "tokio-tungstenite",
- "tokio-util",
- "toml 1.1.8+spec-1.1.0",
- "tor-cell",
- "tor-config",
- "tor-config-path",
- "tor-hscrypto",
- "tor-hsservice",
- "tor-keymgr",
- "tor-llcrypto",
- "tor-proto",
- "tor-rtcompat",
- "tracing",
- "tracing-subscriber",
- "url",
- "vader-parity",
- "whatlang",
- "x509-parser",
 ]
 
 [[package]]

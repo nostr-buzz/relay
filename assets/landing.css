@@ -1,7 +1,14 @@
 @font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("/fonts/bricolage-grotesque.woff2") format("woff2");
-  font-weight: 600;
+  font-family: Poppins;
+  src: url("/fonts/poppins-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Poppins;
+  src: url("/fonts/poppins-extrabold.woff2") format("woff2");
+  font-weight: 800;
   font-display: swap;
 }
 
@@ -27,16 +34,37 @@
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
 }
 
+/* nostr.buzz: honey on warm paper, and on charcoal in the dark. */
 :root {
-  --royal: #406ae4;
-  --navy: #06132a;
-  --ink: #1d1d1d;
-  --slate: #4d585f;
-  --tint: #eaf0f9;
-  --mist: #edf1f4;
-  --white: #fff;
+  color-scheme: light dark;
+  --honey: #fbbf24;
+  --honey-strong: #f59e0b;
+  --on-honey: #1a1612;
+  --page: #f7f4ee;
+  --surface: #fff;
+  --ink: #1c1917;
+  --muted: #625b54;
+  --line: #e7e0d4;
+  --tint: #fbf3dc;
+  --link: #b45309;
+  --night: #131313;
+  --shadow: 0 1px 2px rgb(28 25 23 / 0.04), 0 24px 60px -32px rgb(28 25 23 / 0.28);
   --gutter: clamp(20px, 5vw, 40px);
   --body-font: Vazirmatn, "Inter Display", system-ui, sans-serif;
+  --heading-font: Vazirmatn, Poppins, system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #131313;
+    --surface: #1c1c1c;
+    --ink: #f5f3ef;
+    --muted: #aca8a0;
+    --line: #2e2e2e;
+    --tint: #2a2620;
+    --link: #fbbf24;
+    --shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 28px 70px -36px rgb(0 0 0 / 0.9);
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -50,7 +78,9 @@ body {
   justify-content: center;
   align-items: center;
   gap: 24px;
-  background: var(--mist);
+  background:
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgb(251 191 36 / 0.16), transparent 70%),
+    var(--page);
   color: var(--ink);
   font: 500 1rem/1.55 var(--body-font);
 }
@@ -58,8 +88,10 @@ body {
 .card {
   width: min(100%, 640px);
   overflow: hidden;
-  border-radius: 30px;
-  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .banner {
@@ -67,7 +99,7 @@ body {
   width: 100%;
   aspect-ratio: 5 / 2;
   object-fit: cover;
-  background: var(--tint);
+  background: var(--night);
 }
 
 .card-body { padding: var(--gutter); }
@@ -76,10 +108,10 @@ body {
   position: relative;
   width: 92px;
   height: 92px;
-  padding: 16px;
-  margin: -16px 0 0 -16px;
-  border-radius: 24px;
-  background: var(--white);
+  padding: 8px;
+  margin: -8px 0 0 -8px;
+  border-radius: 28px;
+  background: var(--surface);
 }
 
 .banner + .card-body .icon { margin-top: calc(-46px - var(--gutter)); }
@@ -88,23 +120,26 @@ body {
   display: block;
   width: 100%;
   height: 100%;
+  border-radius: 20px;
   object-fit: contain;
 }
 
 h1 {
   margin: 0;
-  font: 600 clamp(1.875rem, 5vw, 2.75rem)/1.08 Vazirmatn, "Bricolage Grotesque", system-ui, sans-serif;
+  font: 700 clamp(1.875rem, 5vw, 2.6rem)/1.1 var(--heading-font);
   letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
 
+.icon + h1 { margin-top: 18px; }
+
 .description, .contact {
   margin: 12px 0 0;
-  color: var(--slate);
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 
-a { color: var(--royal); }
+a { color: var(--link); text-underline-offset: 0.2em; }
 
 .relay-url {
   display: flex;
@@ -112,6 +147,7 @@ a { color: var(--royal); }
   align-items: center;
   margin-top: 28px;
   padding: 6px;
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--tint);
 }
@@ -119,12 +155,12 @@ a { color: var(--royal); }
 .relay-url-input {
   flex: 1;
   min-width: 0;
-  padding: 10px;
+  padding: 10px 12px;
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--navy);
-  font: inherit;
+  color: var(--ink);
+  font: 600 0.95rem var(--body-font);
 }
 
 .copy-btn {
@@ -133,41 +169,52 @@ a { color: var(--royal); }
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 8px 16px;
+  padding: 8px 18px;
   border: 0;
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--white);
+  background: var(--honey);
+  color: var(--on-honey);
   cursor: pointer;
-  font: 600 0.9rem var(--body-font);
+  font: 700 0.9rem var(--body-font);
+  transition: background-color 0.15s ease;
 }
 
-.copy-btn:hover { background: var(--navy); }
+.copy-btn:hover { background: var(--honey-strong); }
 .copy-btn svg { width: 16px; height: 16px; }
-.membership-entry { margin-block-start: 1.5rem; padding-block-start: 1.2rem; border-block-start: 1px solid var(--tint); }
-.membership-entry p { margin: 0 0 .75rem; color: var(--slate); }
+
+.membership-entry { margin-block-start: 1.5rem; padding-block-start: 1.2rem; border-block-start: 1px solid var(--line); }
+.membership-entry p { margin: 0 0 .75rem; color: var(--muted); }
 .membership-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+
 .membership-link, .admin-entry-link {
   display: inline-flex;
   align-items: center;
   min-block-size: 44px;
-  padding: .55rem 1rem;
+  padding: .55rem 1.1rem;
   border: 1px solid transparent;
-  border-radius: .75rem;
+  border-radius: 999px;
   font-weight: 700;
   text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
-.membership-link { background: var(--royal); color: var(--white); }
-.membership-link:hover { background: var(--navy); }
-.admin-entry-link { color: var(--navy); border-color: #ccd7ec; }
+
+.membership-link { background: var(--honey); color: var(--on-honey); }
+.membership-link:hover { background: var(--honey-strong); }
+.admin-entry-link { color: var(--ink); border-color: var(--line); }
 .admin-entry-link:hover { background: var(--tint); }
-:focus-visible { outline: 2px solid var(--royal); outline-offset: 2px; }
+
+:focus-visible { outline: 2px solid var(--honey-strong); outline-offset: 2px; }
 
 footer {
-  color: var(--slate);
+  color: var(--muted);
   text-align: center;
   font-size: 0.85rem;
 }
 
-footer a { font-weight: 600; }
+footer a { color: inherit; font-weight: 600; text-decoration: none; }
+footer a:hover { color: var(--ink); text-decoration: underline; }
 .version { margin-inline-start: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-btn, .membership-link, .admin-entry-link { transition: none; }
+}

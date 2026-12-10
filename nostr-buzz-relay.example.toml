@@ -1,6 +1,6 @@
-# SBC Nostr Relay configuration. The relay reads the file --config names, or else
-# the first of ~/.config/sbc-nostr-relay/sbc-nostr-relay.toml and
-# /etc/sbc-nostr-relay/sbc-nostr-relay.toml.
+# nostr.buzz Relay configuration. The relay reads the file --config names, or else
+# the first of ~/.config/nostr-buzz-relay/nostr-buzz-relay.toml and
+# /etc/nostr-buzz-relay/nostr-buzz-relay.toml.
 #
 # Only url is required; the rest are shown with their defaults, or with an
 # example where one is unset by default, commented out with "#" where their
@@ -40,8 +40,8 @@ url = "wss://relay.example.com/"
 ###############################################################################
 
 # Holds the database, in db/, and the search index, in search/. Defaults to
-# /var/lib/sbc-nostr-relay as root, else ~/.local/share/sbc-nostr-relay.
-#data_dir = "/var/lib/sbc-nostr-relay"
+# /var/lib/nostr-buzz-relay as root, else ~/.local/share/nostr-buzz-relay.
+#data_dir = "/var/lib/nostr-buzz-relay"
 
 # Optional administrator bootstrap credential digest file. See docs/administration.md.
 #admin_bootstrap_hash_file = "/run/secrets/relay-admin.sha256"
@@ -53,7 +53,7 @@ url = "wss://relay.example.com/"
 # NIP-11
 ###############################################################################
 
-#name = "SBC Nostr Relay"
+#name = "nostr.buzz Relay"
 
 #description = ""
 
@@ -66,7 +66,7 @@ url = "wss://relay.example.com/"
 #contact = "mailto:admin@example.com"
 
 # The relay software's homepage. "" leaves it out.
-#software = "https://github.com/sbc-apps/sbc-nostr-relay"
+#software = "https://github.com/nostr-buzz/relay"
 
 # URLs of the relay's icon, which should be square, and banner. Unset, the
 # relay's own are linked, from public_url (or the onion, over Tor). "" leaves
@@ -82,7 +82,7 @@ url = "wss://relay.example.com/"
 # NIP-85 assertions the relay serves and the trends it labels, and is given as
 # "self" in NIP-11. Made, with a new key, if it doesn't exist: back it up to
 # keep the relay's identity. Defaults to secret.key in data_dir.
-#secret_key_file = "/var/lib/sbc-nostr-relay/secret.key"
+#secret_key_file = "/var/lib/nostr-buzz-relay/secret.key"
 
 # Whether NIP-85 trusted assertions are served.
 #nip85 = true
@@ -231,7 +231,7 @@ url = "wss://relay.example.com/"
 
 # Holds the ACME account and the certificate, both with private keys. Defaults
 # to tls/ in data_dir.
-#dir = "/var/lib/sbc-nostr-relay/tls"
+#dir = "/var/lib/nostr-buzz-relay/tls"
 
 ###############################################################################
 # Tor
@@ -250,12 +250,12 @@ url = "wss://relay.example.com/"
 # cache/, which make it faster and safer to start but can be lost. It, and
 # every directory above it, must not be writable by other users. Defaults to
 # tor/ in data_dir.
-#dir = "/var/lib/sbc-nostr-relay/tor"
+#dir = "/var/lib/nostr-buzz-relay/tor"
 
 # The onion's secret key, which its address is made from. It's in C Tor's
 # format, so a HiddenServiceDir's hs_ed25519_secret_key can be used to keep
 # that onion's address. Made, with a new address, if it doesn't exist.
-#key_file = "/var/lib/sbc-nostr-relay/tor/hs_ed25519_secret_key"
+#key_file = "/var/lib/nostr-buzz-relay/tor/hs_ed25519_secret_key"
 
 # The port the onion answers on.
 #port = 80

@@ -124,7 +124,7 @@ impl Tls {
 }
 
 /// The certificate `config` would serve, if one has been got: what
-/// `sbc-nostr-relay check` reports.
+/// `nostr-buzz-relay check` reports.
 pub fn stored(config: &config::Tls) -> anyhow::Result<Option<Certificate>> {
     Store::new(&config.dir, &config.directory)?.load_certificate(&config.domain)
 }

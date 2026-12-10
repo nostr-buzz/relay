@@ -17,11 +17,11 @@ To build a release on Linux, `contrib/release/tools.sh` installs zig,
 cargo-zigbuild and nfpm, pinned with their checksums:
 
 ```sh
-export PATH="$(contrib/release/tools.sh ~/.cache/sbc-nostr-relay-release-tools):$PATH"
+export PATH="$(contrib/release/tools.sh ~/.cache/nostr-buzz-relay-release-tools):$PATH"
 contrib/release/build.sh dist                  # both architectures, or name one
 version="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml)"
 for arch in x86_64 aarch64; do
-    contrib/package/build.sh "$version" "$arch" "dist/sbc-nostr-relay-$version-linux-$arch" dist
+    contrib/package/build.sh "$version" "$arch" "dist/nostr-buzz-relay-$version-linux-$arch" dist
 done
 ```
 

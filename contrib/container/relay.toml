@@ -1,5 +1,5 @@
 url = "ws://localhost:13131/"
 bind = "0.0.0.0:13131"
 metrics_bind = ""
-data_dir = "/var/lib/sbc-nostr-relay"
-write_policy_plugin = "/usr/local/bin/sbc-relay-read-only"
+data_dir = "/var/lib/nostr-buzz-relay"
+write_policy_plugin = "/usr/local/bin/nostr-buzz-relay-read-only"

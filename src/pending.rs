@@ -1,5 +1,5 @@
 //! Deletions asked for and not yet carried out: NIP-09 deletions, NIP-62
-//! requests to vanish, and what `sbc-nostr-relay delete` asks for.
+//! requests to vanish, and what `nostr-buzz-relay delete` asks for.
 //!
 //! What a deletion covers is hidden from the moment it's asked for, before
 //! anything is removed: every event the store reads for a client is checked
@@ -15,7 +15,7 @@
 //! while it's carried out. (NIP-09 and NIP-62 refuse what they name if it
 //! arrives later, by the deletion or request kept.)
 //!
-//! What `sbc-nostr-relay delete` asks for is a filter, matched as a REQ's are,
+//! What `nostr-buzz-relay delete` asks for is a filter, matched as a REQ's are,
 //! search text and extensions too. One that picks rather than matches, with
 //! a limit or `distinct:author`, is picked when it's asked for, and covers
 //! the events picked.
@@ -50,7 +50,7 @@ const NEXT_ID: &[u8] = b"next_pending";
 
 /// What a pending deletion covers.
 pub enum Target {
-    /// What a filter matches, as `sbc-nostr-relay delete` asks: the filter, the
+    /// What a filter matches, as `nostr-buzz-relay delete` asks: the filter, the
     /// JSON it was parsed from, and the `until` its `--age` made.
     Filter {
         filter: Box<Filter>,
@@ -298,7 +298,7 @@ pub enum Progress {
     Forget { after: Option<u64> },
 }
 
-/// A pending deletion as `sbc-nostr-relay deletions` lists it.
+/// A pending deletion as `nostr-buzz-relay deletions` lists it.
 #[derive(Debug, Serialize)]
 pub struct Listed {
     pub id: u64,
@@ -429,7 +429,7 @@ pub(crate) fn counted(n: usize, one: &str, many: &str) -> String {
     }
 }
 
-/// A filter as kept: as `sbc-nostr-relay delete` would take it, with `until`
+/// A filter as kept: as `nostr-buzz-relay delete` would take it, with `until`
 /// from its `--age`, if it had one.
 pub fn parse_filter(
     json: &str,
@@ -601,7 +601,7 @@ impl Store {
     }
 
     /// The pending deletions kept, oldest first, and how far each has got,
-    /// for `sbc-nostr-relay deletions`.
+    /// for `nostr-buzz-relay deletions`.
     pub fn list_pending(&self) -> anyhow::Result<Vec<Listed>> {
         let txn = self.read()?;
         let (all, unreadable) = self.read_pending(&txn)?;
@@ -712,7 +712,7 @@ mod tests {
     use serde_json::json;
     use tokio_util::sync::CancellationToken;
 
-    /// Queue a deletion of what `filter` matches, as `sbc-nostr-relay delete`
+    /// Queue a deletion of what `filter` matches, as `nostr-buzz-relay delete`
     /// would, without carrying it out.
     fn queue(store: &Store, filter: serde_json::Value) -> Arc<Pending> {
         let json = filter.to_string();
@@ -784,7 +784,7 @@ mod tests {
     }
 
     /// Listed, with how far each has got, from a store opened only to
-    /// read, as `sbc-nostr-relay deletions` does beside the relay; which hides
+    /// read, as `nostr-buzz-relay deletions` does beside the relay; which hides
     /// what they cover once asked to.
     #[test]
     fn lists_what_is_pending() {

@@ -1,4 +1,4 @@
-//! `sbc-nostr-relay delete`: delete every stored event a filter matches, as
+//! `nostr-buzz-relay delete`: delete every stored event a filter matches, as
 //! `strfry delete` does, while the relay runs or not.
 //!
 //! The deletion is [queued](crate::pending): what the filter matches is

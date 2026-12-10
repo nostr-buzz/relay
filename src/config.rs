@@ -1,9 +1,9 @@
 //! The configuration file: TOML, from the path `--config` names, or else the
-//! first of `$XDG_CONFIG_HOME/sbc-nostr-relay/sbc-nostr-relay.toml`
+//! first of `$XDG_CONFIG_HOME/nostr-buzz-relay/nostr-buzz-relay.toml`
 //! (`~/.config/...`) and [`SYSTEM_PATH`] that exists. A file `--config`
 //! names has to exist, since naming it meant something.
 //!
-//! `sbc-nostr-relay.example.toml` lists every key with its default. Only `url`
+//! `nostr-buzz-relay.example.toml` lists every key with its default. Only `url`
 //! is required.
 
 use std::path::{Path, PathBuf};
@@ -15,9 +15,9 @@ use crate::event::decode_hex;
 use crate::{facets, landing, search};
 
 /// Where a system-wide relay's configuration is.
-pub const SYSTEM_PATH: &str = "/etc/sbc-nostr-relay/sbc-nostr-relay.toml";
+pub const SYSTEM_PATH: &str = "/etc/nostr-buzz-relay/nostr-buzz-relay.toml";
 /// `data_dir` when the file doesn't say, for root.
-const SYSTEM_DATA_DIR: &str = "/var/lib/sbc-nostr-relay";
+const SYSTEM_DATA_DIR: &str = "/var/lib/nostr-buzz-relay";
 /// `log` when the file doesn't say. Arti narrates its routine at info, and
 /// warns of each failure of an onion service's that it retries, of which a
 /// working service has dozens an hour; the relay says itself when Tor is up,
@@ -320,7 +320,7 @@ impl Environment {
             .xdg_config_home
             .clone()
             .or_else(|| self.home.as_ref().map(|home| home.join(".config")));
-        user.map(|dir| dir.join("sbc-nostr-relay/sbc-nostr-relay.toml"))
+        user.map(|dir| dir.join("nostr-buzz-relay/nostr-buzz-relay.toml"))
             .into_iter()
             .chain([PathBuf::from(SYSTEM_PATH)])
             .collect()
@@ -335,7 +335,7 @@ impl Environment {
             .clone()
             .or_else(|| self.home.as_ref().map(|home| home.join(".local/share")))
         {
-            Some(dir) => Ok(dir.join("sbc-nostr-relay")),
+            Some(dir) => Ok(dir.join("nostr-buzz-relay")),
             None => bail!(
                 "neither HOME nor XDG_DATA_HOME is set, so there's no default place to keep data; set data_dir"
             ),
@@ -741,7 +741,7 @@ fn not_found(env: &Environment) -> anyhow::Error {
         .map(|path| path.display().to_string())
         .collect();
     anyhow!(
-        "no config file at {}; write one with url set (sbc-nostr-relay.example.toml lists every setting), or name one with --config",
+        "no config file at {}; write one with url set (nostr-buzz-relay.example.toml lists every setting), or name one with --config",
         tried.join(" or ")
     )
 }
@@ -789,18 +789,18 @@ mod tests {
         assert_eq!(c.bind, "127.0.0.1:13131");
         assert_eq!(c.metrics_bind.as_deref(), Some("127.0.0.1:13133"));
         assert_eq!(c.public_url, "https://relay.example.com/");
-        assert_eq!(c.name, "SBC Nostr Relay");
+        assert_eq!(c.name, "nostr.buzz Relay");
         assert_eq!(
             c.db_path,
-            Path::new("/home/someone/.local/share/sbc-nostr-relay/db")
+            Path::new("/home/someone/.local/share/nostr-buzz-relay/db")
         );
         assert_eq!(
             c.search_path,
-            Path::new("/home/someone/.local/share/sbc-nostr-relay/search")
+            Path::new("/home/someone/.local/share/nostr-buzz-relay/search")
         );
         assert_eq!(
             c.secret_key_file,
-            Path::new("/home/someone/.local/share/sbc-nostr-relay/secret.key")
+            Path::new("/home/someone/.local/share/nostr-buzz-relay/secret.key")
         );
         assert!(c.nip85);
         assert!(c.wot_seeds.is_empty());
@@ -836,7 +836,7 @@ mod tests {
                 .software
                 .is_none()
         );
-        assert!(config("url = \"ws://x\"\nsoftware = \"sbc-nostr-relay\"").is_err());
+        assert!(config("url = \"ws://x\"\nsoftware = \"nostr-buzz-relay\"").is_err());
         assert!(config("url = \"ws://x\"\nicon = \"javascript:x\"").is_err());
     }
 
@@ -850,7 +850,7 @@ mod tests {
 
         let c = config("url = \"ws://x\"\n[tor]\nenabled = true").unwrap();
         let tor = c.tor.unwrap();
-        let dir = Path::new("/home/someone/.local/share/sbc-nostr-relay/tor");
+        let dir = Path::new("/home/someone/.local/share/nostr-buzz-relay/tor");
         assert_eq!(tor.dir, dir);
         assert_eq!(tor.key_file, dir.join("hs_ed25519_secret_key"));
         assert_eq!((tor.port, tor.onion_location), (80, true));
@@ -861,7 +861,7 @@ mod tests {
         )
         .unwrap();
         let tor = c.tor.unwrap();
-        assert_eq!(tor.dir, Path::new("/etc/sbc-nostr-relay/tor"));
+        assert_eq!(tor.dir, Path::new("/etc/nostr-buzz-relay/tor"));
         assert_eq!(tor.key_file, Path::new("/k"));
         assert!(config("url = \"ws://x\"\n[tor]\nenabled = true\nonion = true").is_err());
     }
@@ -880,7 +880,7 @@ mod tests {
         assert_eq!(tls.domain, "relay.example.com");
         assert_eq!(
             tls.dir,
-            Path::new("/home/someone/.local/share/sbc-nostr-relay/tls")
+            Path::new("/home/someone/.local/share/nostr-buzz-relay/tls")
         );
         assert_eq!(tls.directory, LETS_ENCRYPT);
         assert_eq!(tls.http_bind.as_deref(), Some("[::]:80"));
@@ -892,7 +892,7 @@ mod tests {
         )
         .unwrap();
         let tls = c.tls.unwrap();
-        assert_eq!(tls.dir, Path::new("/etc/sbc-nostr-relay/certs"));
+        assert_eq!(tls.dir, Path::new("/etc/nostr-buzz-relay/certs"));
         assert!(tls.http_bind.is_none());
         assert_eq!(c.bind, "[::]:8443");
 
@@ -929,14 +929,14 @@ mod tests {
     #[test]
     fn paths_are_relative_to_the_file() {
         let c = config("url = \"ws://x\"\ndata_dir = \"data\"").unwrap();
-        assert_eq!(c.db_path, Path::new("/etc/sbc-nostr-relay/data/db"));
+        assert_eq!(c.db_path, Path::new("/etc/nostr-buzz-relay/data/db"));
         let root = Environment {
             root: true,
             ..env()
         };
         let file: File = toml::from_str("url = \"ws://x\"").unwrap();
-        let c = Config::from_file(file, Path::new("/x/sbc-nostr-relay.toml"), &root).unwrap();
-        assert_eq!(c.db_path, Path::new("/var/lib/sbc-nostr-relay/db"));
+        let c = Config::from_file(file, Path::new("/x/nostr-buzz-relay.toml"), &root).unwrap();
+        assert_eq!(c.db_path, Path::new("/var/lib/nostr-buzz-relay/db"));
     }
 
     #[test]
@@ -944,10 +944,10 @@ mod tests {
         let c = config("url = \"ws://x\"\ndata_dir = \"data\"").unwrap();
         assert_eq!(
             c.secret_key_file,
-            Path::new("/etc/sbc-nostr-relay/data/secret.key")
+            Path::new("/etc/nostr-buzz-relay/data/secret.key")
         );
         let c = config("url = \"ws://x\"\nsecret_key_file = \"k\"\nnip85 = false").unwrap();
-        assert_eq!(c.secret_key_file, Path::new("/etc/sbc-nostr-relay/k"));
+        assert_eq!(c.secret_key_file, Path::new("/etc/nostr-buzz-relay/k"));
         assert!(!c.nip85);
     }
 
@@ -968,11 +968,11 @@ mod tests {
 
     #[test]
     fn the_example_is_valid() {
-        let c = config(include_str!("../sbc-nostr-relay.example.toml")).unwrap();
+        let c = config(include_str!("../nostr-buzz-relay.example.toml")).unwrap();
         assert_eq!(c.url, "wss://relay.example.com/");
     }
 
-    /// What `sbc-nostr-relay config show` prints is a file that loads as the
+    /// What `nostr-buzz-relay config show` prints is a file that loads as the
     /// same configuration, every setting changed from its default or not.
     #[test]
     fn shows_what_loads_as_itself() {
@@ -993,7 +993,7 @@ mod tests {
             assert_eq!(comparable(again), comparable(c), "{shown}");
         };
         same(config(r#"url = "ws://x""#).unwrap());
-        same(config(include_str!("../sbc-nostr-relay.example.toml")).unwrap());
+        same(config(include_str!("../nostr-buzz-relay.example.toml")).unwrap());
         same(
             config(
                 r#"
@@ -1075,19 +1075,19 @@ mod tests {
         assert_eq!(
             env.config_candidates(),
             [
-                dir.path().join("sbc-nostr-relay/sbc-nostr-relay.toml"),
+                dir.path().join("nostr-buzz-relay/nostr-buzz-relay.toml"),
                 PathBuf::from(SYSTEM_PATH)
             ]
         );
-        std::fs::create_dir(dir.path().join("sbc-nostr-relay")).unwrap();
+        std::fs::create_dir(dir.path().join("nostr-buzz-relay")).unwrap();
         std::fs::write(
-            dir.path().join("sbc-nostr-relay/sbc-nostr-relay.toml"),
+            dir.path().join("nostr-buzz-relay/nostr-buzz-relay.toml"),
             "url = \"ws://mine\"\ndata_dir = \"d\"",
         )
         .unwrap();
         let c = Config::load(None, &env).unwrap();
         assert_eq!(c.url, "ws://mine");
-        assert_eq!(c.db_path, dir.path().join("sbc-nostr-relay/d/db"));
+        assert_eq!(c.db_path, dir.path().join("nostr-buzz-relay/d/db"));
     }
 
     #[test]

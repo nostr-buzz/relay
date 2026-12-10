@@ -1,6 +1,20 @@
-<img src="assets/logo.svg" alt="SBC" width="56" height="56">
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
+    <img src="docs/logo-light.png" alt="nostr.buzz Relay" width="440">
+  </picture>
+</h1>
 
-# SBC Nostr Relay
+<p align="center">
+  The Nostr relay from <a href="https://nostr.buzz">nostr.buzz</a>: fast, searchable, and simple to run.
+</p>
+
+<p align="center">
+  <a href="https://github.com/nostr-buzz/relay/releases">Releases</a> ·
+  <a href="docs/administration.md">Administration</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="LICENSE">AGPL-3.0</a>
+</p>
 
 A high-performance [Nostr](https://github.com/nostr-protocol/nostr) relay written in
 Rust. It runs on its own database: events are kept as compact binary records in
@@ -23,52 +37,65 @@ The upstream benchmarks measured **up to 5× faster queries than strfry** and a
 ## Installing
 
 Use the `.deb` or `.rpm` for your Linux architecture (x86_64 or aarch64).
-Check [GitHub Releases](https://github.com/sbc-apps/sbc-nostr-relay/releases) for
+Check [GitHub Releases](https://github.com/nostr-buzz/relay/releases) for
 published packages, or build them using the [release instructions](AGENTS.md).
 The packages install the binary, a systemd unit, and
-`/etc/sbc-nostr-relay/sbc-nostr-relay.toml`, and create the `sbc-nostr-relay` user and
-`/var/lib/sbc-nostr-relay`.
+`/etc/nostr-buzz-relay/nostr-buzz-relay.toml`, and create the `nostr-buzz-relay` user and
+`/var/lib/nostr-buzz-relay`.
 
 Replace `VERSION` and `ARCH` with the values in your downloaded filename.
 
 Debian and Ubuntu:
 
 ```sh
-sudo apt install ./sbc-nostr-relay-VERSION-linux-ARCH.deb
+sudo apt install ./nostr-buzz-relay-VERSION-linux-ARCH.deb
 ```
 
 Fedora and RHEL:
 
 ```sh
-sudo dnf install ./sbc-nostr-relay-VERSION-linux-ARCH.rpm
+sudo dnf install ./nostr-buzz-relay-VERSION-linux-ARCH.rpm
 ```
 
-Set `url` in `/etc/sbc-nostr-relay/sbc-nostr-relay.toml`, then:
+Set `url` in `/etc/nostr-buzz-relay/nostr-buzz-relay.toml`, then:
 
 ```sh
-sudo systemctl enable --now sbc-nostr-relay
+sudo systemctl enable --now nostr-buzz-relay
 ```
 
 The relay listens on `127.0.0.1:13131`; put a reverse proxy with TLS in front of it,
 or let it serve [HTTPS](#https) itself.
 [`CHANGELOG.md`](CHANGELOG.md) says what changed in each release.
 
-### Moving from Ditto Relay
+### Moving from SBC Nostr Relay or Ditto Relay
 
-Stop the old service and back up its configuration and data directory. Install
-SBC Nostr Relay, then copy the old configuration to
-`/etc/sbc-nostr-relay/sbc-nostr-relay.toml`. Copy the contents of the old data
-directory to `/var/lib/sbc-nostr-relay` and give the `sbc-nostr-relay` system
+nostr.buzz Relay reads the same configuration and database as SBC Nostr Relay
+and Ditto Relay: only the names of the binary, service, user, paths, and
+metrics changed. For SBC Nostr Relay those were `sbc-nostr-relay`,
+`/etc/sbc-nostr-relay/sbc-nostr-relay.toml`, `/var/lib/sbc-nostr-relay`, and
+the `sbc_nostr_relay_` metrics prefix.
+
+Stop and disable the old service, and back up its configuration and data
+directory. Install nostr.buzz Relay, then copy the old configuration to
+`/etc/nostr-buzz-relay/nostr-buzz-relay.toml`. Copy the contents of the old data
+directory to `/var/lib/nostr-buzz-relay` and give the `nostr-buzz-relay` system
 user and group ownership of that directory and its contents. This carries over
-the database, search index, relay signing key, and any Tor or TLS state stored
-there.
+the database, search index, relay signing key, administration data, and any Tor
+or TLS state stored there.
 
 Update `data_dir` and any configured file paths to their new locations. Copy
 files kept outside the old data directory as needed, and make sure the new
-service user can access them. Review any custom `name`, `software`, `icon`,
-and `banner` values to use the SBC defaults if desired. Run
-`sudo -u sbc-nostr-relay sbc-nostr-relay check` before starting the new service.
-Update Prometheus queries and alerts to use the `sbc_nostr_relay_` prefix.
+service user can access them. A `write_policy_plugin` pointing at
+`/usr/local/bin/sbc-relay-read-only` becomes
+`/usr/local/bin/nostr-buzz-relay-read-only`. Review any custom `name`,
+`software`, `icon`, and `banner` values to use the nostr.buzz defaults if
+desired. Run `sudo -u nostr-buzz-relay nostr-buzz-relay check` before starting
+the new service.
+
+Update Prometheus queries and alerts to use the `nostr_buzz_relay_` prefix.
+Administrators sign in to `/admin` once more, as the session cookie was renamed.
+Once the new service runs well, remove the old package; as with any removal,
+its user and data directory stay until you delete them.
 
 ## Running from source
 
@@ -76,23 +103,23 @@ On Linux:
 
 ```sh
 cargo build --release
-echo 'url = "ws://127.0.0.1:13131"' > sbc-nostr-relay.toml
-./target/release/sbc-nostr-relay --config sbc-nostr-relay.toml
+echo 'url = "ws://127.0.0.1:13131"' > nostr-buzz-relay.toml
+./target/release/nostr-buzz-relay --config nostr-buzz-relay.toml
 ```
 
 Configuration is a TOML file, read from the path `--config` names, or else the first
-of `~/.config/sbc-nostr-relay/sbc-nostr-relay.toml` and `/etc/sbc-nostr-relay/sbc-nostr-relay.toml`.
-[`sbc-nostr-relay.example.toml`](sbc-nostr-relay.example.toml) lists every setting with its
+of `~/.config/nostr-buzz-relay/nostr-buzz-relay.toml` and `/etc/nostr-buzz-relay/nostr-buzz-relay.toml`.
+[`nostr-buzz-relay.example.toml`](nostr-buzz-relay.example.toml) lists every setting with its
 default; only `url` is required. Data is stored in `data_dir`, by default
-`~/.local/share/sbc-nostr-relay` (`/var/lib/sbc-nostr-relay` as root), along with the relay's
-own key, `secret.key`, which is made the first time it starts. `sbc-nostr-relay check`
+`~/.local/share/nostr-buzz-relay` (`/var/lib/nostr-buzz-relay` as root), along with the relay's
+own key, `secret.key`, which is made the first time it starts. `nostr-buzz-relay check`
 says whether a configuration is valid, and what it would serve, without starting the
-relay or opening its database. `sbc-nostr-relay config path` says which file is in use,
-and `sbc-nostr-relay config show` prints the settings in effect, defaults filled in.
+relay or opening its database. `nostr-buzz-relay config path` says which file is in use,
+and `nostr-buzz-relay config show` prints the settings in effect, defaults filled in.
 
 ## Commands
 
-With no command, `sbc-nostr-relay` runs the relay, as `sbc-nostr-relay serve` does. The rest
+With no command, `nostr-buzz-relay` runs the relay, as `nostr-buzz-relay serve` does. The rest
 manage it, and are run with the relay's own config, as its user:
 
 | Command | What it does |
@@ -107,7 +134,7 @@ manage it, and are run with the relay's own config, as its user:
 | `repack` | Compacts the database while the relay runs ([below](#compacting-the-database)) |
 | `free-old` | Frees the old files `compact` kept, a little at a time ([below](#compacting-the-database)) |
 
-`sbc-nostr-relay help <command>` says more about each, with examples. `check` and
+`nostr-buzz-relay help <command>` says more about each, with examples. `check` and
 `deletions` take `--json`, for scripts.
 
 ## HTTPS
@@ -129,13 +156,13 @@ over 443 (TLS-ALPN-01), or failing that over 80 (HTTP-01). Binding them needs ro
 [Let's Encrypt's terms](https://letsencrypt.org/repository/). The certificate and the
 ACME account are kept in `data_dir/tls`, so a restart serves the certificate at once.
 A failed attempt is retried after a minute, then two, and so on up to an hour, and
-`sbc-nostr-relay check` says when the certificate expires.
+`nostr-buzz-relay check` says when the certificate expires.
 
 ## Deleting events
 
 ```sh
-sbc-nostr-relay delete --filter '{"#t":["spam"]}' --dry-run
-sbc-nostr-relay delete --filter '{"kinds":[1]}' --age 7776000
+nostr-buzz-relay delete --filter '{"#t":["spam"]}' --dry-run
+nostr-buzz-relay delete --filter '{"kinds":[1]}' --age 7776000
 ```
 
 `delete` removes every stored event a NIP-01 filter matches, as `strfry delete` does.
@@ -170,10 +197,10 @@ relay started meanwhile waits for it to finish. Removing an address's current ve
 also removes its older versions that the filter matches, and the newest version left
 becomes current. Nothing stops deleted events from being published again.
 
-`sbc-nostr-relay deletions` lists the deletions queued and not yet done, of every kind,
+`nostr-buzz-relay deletions` lists the deletions queued and not yet done, of every kind,
 with how far removing each has got. It only reads, so it's safe while the relay runs.
 
-`sbc-nostr-relay cancel <id>` cancels one of them, by the id `deletions` lists it under,
+`nostr-buzz-relay cancel <id>` cancels one of them, by the id `deletions` lists it under,
 and leaves the rest queued. What it's removed already stays removed, and what it
 hasn't is shown again. A NIP-09 deletion or a request to vanish can be cancelled too,
 though the relay goes on refusing what it names if it's published again. A deletion
@@ -182,10 +209,10 @@ sweeping the indexes can't be stopped partway, since only finishing leaves them 
 ## Exporting and importing
 
 ```sh
-sbc-nostr-relay export > backup.jsonl
-sbc-nostr-relay export --filter '{"authors":["<hex pubkey>"]}' | gzip > alice.jsonl.gz
-sbc-nostr-relay -c old.toml export | sbc-nostr-relay -c new.toml import
-sbc-nostr-relay import backup.jsonl
+nostr-buzz-relay export > backup.jsonl
+nostr-buzz-relay export --filter '{"authors":["<hex pubkey>"]}' | gzip > alice.jsonl.gz
+nostr-buzz-relay -c old.toml export | nostr-buzz-relay -c new.toml import
+nostr-buzz-relay import backup.jsonl
 ```
 
 `export` writes stored events to stdout, an event a line, as clients would see them:
@@ -208,9 +235,9 @@ why any were refused.
 ## Compacting the database
 
 ```sh
-systemctl stop sbc-nostr-relay
-sudo -u sbc-nostr-relay sbc-nostr-relay compact
-systemctl start sbc-nostr-relay
+systemctl stop nostr-buzz-relay
+sudo -u nostr-buzz-relay nostr-buzz-relay compact
+systemctl start nostr-buzz-relay
 ```
 
 LMDB never shrinks its file. After deleting much of the database, what's left is
@@ -219,7 +246,7 @@ the relay reads the disk more. `compact` rewrites the database's indexes into a 
 file, packed in order, and puts it in place. It needs the relay stopped, and room for
 the new file, which is about the size of what's live. The old file is kept beside it,
 as `db/data.mdb.old`: once the relay runs well on the new one, free it with
-`sbc-nostr-relay free-old`, not `rm`. On ZFS, removing a file this big at once holds up
+`nostr-buzz-relay free-old`, not `rm`. On ZFS, removing a file this big at once holds up
 every write until its blocks are freed, for many minutes; `free-old` cuts it short a
 little at a time, with the relay running. Event records
 (`db/bodies`) are written in order and kept packed already, so they're left alone,
@@ -239,8 +266,8 @@ which must be stopped or a snapshot, into `--into`, to see how long it takes.
 ### While the relay runs
 
 ```sh
-sudo -u sbc-nostr-relay sbc-nostr-relay repack
-sudo -u sbc-nostr-relay sbc-nostr-relay repack --bodies
+sudo -u nostr-buzz-relay nostr-buzz-relay repack
+sudo -u nostr-buzz-relay nostr-buzz-relay repack --bodies
 ```
 
 `repack` compacts the indexes as `compact` does, or with `--bodies` the event records
@@ -272,10 +299,10 @@ The database works on any filesystem. On ZFS, its dataset's `recordsize` should 
 4K, LMDB's page size. ZFS never changes part of a record in place, so in bigger records
 it reads a record from disk before each page the relay writes into it, and writing is
 many times slower: on SATA SSDs, about 2,000 pages a second in 16K records, against
-77,000 in 4K. The relay checks this at startup and in `sbc-nostr-relay check`, and says
+77,000 in 4K. The relay checks this at startup and in `nostr-buzz-relay check`, and says
 which dataset to change. A file keeps the records it was written in, so after
 `zfs set recordsize=4K <dataset>` (on the host, for a container), stop the relay and
-run `sbc-nostr-relay compact`, which writes the files anew.
+run `nostr-buzz-relay compact`, which writes the files anew.
 
 The same goes for a VM's disk kept on a ZFS zvol: its `volblocksize` should be 4K too.
 The relay can't see that from inside the VM.
@@ -293,7 +320,7 @@ configure. The onion's address is logged at startup, and it answers about a minu
 later, once Tor has published it. The key the address is made from is kept in
 `data_dir/tor/hs_ed25519_secret_key`, in C Tor's format: back it up to keep the
 address, or put an existing onion's `hs_ed25519_secret_key` there to keep that one.
-[`sbc-nostr-relay.example.toml`](sbc-nostr-relay.example.toml) lists the rest of the settings,
+[`nostr-buzz-relay.example.toml`](nostr-buzz-relay.example.toml) lists the rest of the settings,
 including Arti's own.
 
 ## Benchmarks
@@ -316,26 +343,31 @@ million real events and 33,613 `REQ`s from `relay.ditto.pub`, against
 
 ## License
 
-[GNU Affero General Public License v3.0 or later](LICENSE). SBC Nostr Relay is
-based on [Ditto Relay](https://gitworkshop.dev/soapbox.pub/ditto-relay) by Soapbox.
+[GNU Affero General Public License v3.0 or later](LICENSE). nostr.buzz Relay is
+based on SBC Nostr Relay, which is based on
+[Ditto Relay](https://gitworkshop.dev/soapbox.pub/ditto-relay) by Soapbox.
 
-The logo, icons, and landscape come from the [SBC brand guide](https://sbc.om/brand/).
-The bundled Bricolage Grotesque, Inter Display, and Vazirmatn fonts are distributed
-under their [SIL Open Font Licenses](assets/fonts/).
+The bee, app icon, and banner are [nostr.buzz](https://nostr.buzz) brand artwork.
+The bundled Poppins, Inter Display, and Vazirmatn fonts are distributed under
+their [SIL Open Font Licenses](assets/fonts/).
 
-### SBC container releases
+### Container image
 
-The **Build container** GitHub workflow builds and tests Linux x86-64 images on
-the existing `sbc-ci` workers. After the source version and changelog changes
-are reviewed and merged, dispatch it from `main` with the manifest version
-as its `version` input. An empty input runs validation only. Publication
-uses the job's repository-scoped GitHub token and fails if the version already
-exists.
+The [`Dockerfile`](Dockerfile) builds the relay, runs its tests, and packages it
+as a Linux image that runs as an unprivileged user. Its default configuration,
+[`contrib/container/relay.toml`](contrib/container/relay.toml), listens on
+`0.0.0.0:13131`, keeps its data in `/var/lib/nostr-buzz-relay`, and rejects
+every write until you mount a configuration of your own at
+`/etc/nostr-buzz-relay/nostr-buzz-relay.toml`.
 
-The workflow summary prints the verified
-`ghcr.io/sbc-apps/sbc-nostr-relay@sha256:…` reference. Use that digest for
-deployment and retain it for rollback. Production procedures are in
-[sbc-erp/infra](https://github.com/sbc-apps/sbc-erp/tree/main/infra).
+```sh
+docker build -t nostr-buzz-relay .
+contrib/smoke-container.sh nostr-buzz-relay
+docker run -d -p 127.0.0.1:13131:13131 -v nostr-buzz-relay:/var/lib/nostr-buzz-relay nostr-buzz-relay
+```
+
+Deploy published images by digest rather than tag, and keep the previous digest
+for rollback.
 
 ## Administration
 

@@ -1,4 +1,4 @@
-//! `sbc-nostr-relay import`: events, as JSON lines, stored as a client's would
+//! `nostr-buzz-relay import`: events, as JSON lines, stored as a client's would
 //! be, through the relay's writer: by the running relay's, asked over its
 //! [control socket](crate::control), or else by one of `import`'s own.
 //!
