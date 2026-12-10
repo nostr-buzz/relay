@@ -1,6 +1,20 @@
-<img src="assets/logo.svg" alt="nostr.buzz" width="56" height="56">
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
+    <img src="docs/logo-light.png" alt="nostr.buzz Relay" width="440">
+  </picture>
+</h1>
 
-# nostr.buzz Relay
+<p align="center">
+  The Nostr relay from <a href="https://nostr.buzz">nostr.buzz</a>: fast, searchable, and simple to run.
+</p>
+
+<p align="center">
+  <a href="https://github.com/nostr-buzz/relay/releases">Releases</a> ·
+  <a href="docs/administration.md">Administration</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="LICENSE">AGPL-3.0</a>
+</p>
 
 A high-performance [Nostr](https://github.com/nostr-protocol/nostr) relay written in
 Rust. It runs on its own database: events are kept as compact binary records in
