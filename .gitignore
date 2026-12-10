@@ -1,0 +1,18 @@
+# Build output
+/target/
+/dist/
+
+# Local relay config and LMDB data; start from sbc-nostr-relay.example.toml
+/sbc-nostr-relay.toml
+*.mdb
+
+# Secrets
+.env
+.env.*
+
+# Editor and OS files
+.DS_Store
+.idea/
+*.swp
+*~
+.claude/settings.local.json

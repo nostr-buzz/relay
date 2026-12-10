@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Cargo recursively checks out git submodules. The locked Arti tree's only
+# submodule contains standalone fuzz corpora, which this consumer never uses.
+# Seed the pinned Cargo image's checkout with the exact tracked Arti files.
+source_url='https://git.shakespeare.diy/npub1q3sle0kvfsehgsuexttt3ugjd8xdklxfwwkh559wxckmzddywnws6cd26p/arti.git'
+branch=soapbox-v2.7.0
+revision="$(awk -F'#' -v source="source = \"git+${source_url}?branch=${branch}" \
+  '$1 == source { print substr($2, 1, 40) }' Cargo.lock | sort -u)"
+[[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+
+# Cargo 1.99 derives this Git cache name from the dependency URL above.
+cache_name=arti-ad1fcaa213948d22
+db="$CARGO_HOME/git/db/$cache_name"
+checkout="$CARGO_HOME/git/checkouts/$cache_name/${revision:0:7}"
+mkdir -p "$db" "$checkout"
+git init --bare --quiet "$db"
+git --git-dir="$db" fetch --quiet --depth=1 "$source_url" "$revision:refs/remotes/origin/$branch"
+cp -R "$db" "$checkout/.git"
+git -C "$checkout" config core.bare false
+git -C "$checkout" checkout --quiet --detach "$revision"
+[[ "$(git -C "$checkout" rev-parse HEAD)" == "$revision" ]]
+git -C "$checkout" diff --quiet HEAD
+touch "$checkout/.cargo-ok"
+
+# Fail if Cargo ever moves this checkout and tries to fetch the unused corpus.
+git config --global protocol.file.allow never
+git config --global url.file:///unused-arti-fuzz-corpora.insteadOf https://gitlab.torproject.org/tpo/core/arti-corpora.git
+CARGO_NET_GIT_FETCH_WITH_CLI=true cargo fetch --locked
