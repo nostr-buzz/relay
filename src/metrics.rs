@@ -782,7 +782,10 @@ mod tests {
         let text = render(&store, None).unwrap();
 
         assert_eq!(sample(&text, "nostr_buzz_relay_stored_events"), 2.0);
-        assert_eq!(sample(&text, r#"nostr_buzz_relay_backlog{work="wot"}"#), 0.0);
+        assert_eq!(
+            sample(&text, r#"nostr_buzz_relay_backlog{work="wot"}"#),
+            0.0
+        );
         assert!(!text.contains(r#"work="search""#));
         for env in ["main", "bodies"] {
             let used = sample(
@@ -827,9 +830,15 @@ mod tests {
             sample(&text, r#"nostr_buzz_relay_h_bucket{le="0.005"}"#),
             3.0
         );
-        assert_eq!(sample(&text, r#"nostr_buzz_relay_h_bucket{le="0.25"}"#), 4.0);
+        assert_eq!(
+            sample(&text, r#"nostr_buzz_relay_h_bucket{le="0.25"}"#),
+            4.0
+        );
         assert_eq!(sample(&text, r#"nostr_buzz_relay_h_bucket{le="60"}"#), 4.0);
-        assert_eq!(sample(&text, r#"nostr_buzz_relay_h_bucket{le="+Inf"}"#), 5.0);
+        assert_eq!(
+            sample(&text, r#"nostr_buzz_relay_h_bucket{le="+Inf"}"#),
+            5.0
+        );
         assert_eq!(sample(&text, "nostr_buzz_relay_h_count"), 5.0);
         assert!(sample(&text, "nostr_buzz_relay_h_sum") > 120.0);
     }

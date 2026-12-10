@@ -67,22 +67,35 @@ The relay listens on `127.0.0.1:13131`; put a reverse proxy with TLS in front of
 or let it serve [HTTPS](#https) itself.
 [`CHANGELOG.md`](CHANGELOG.md) says what changed in each release.
 
-### Moving from Ditto Relay
+### Moving from SBC Nostr Relay or Ditto Relay
 
-Stop the old service and back up its configuration and data directory. Install
-nostr.buzz Relay, then copy the old configuration to
+nostr.buzz Relay reads the same configuration and database as SBC Nostr Relay
+and Ditto Relay: only the names of the binary, service, user, paths, and
+metrics changed. For SBC Nostr Relay those were `sbc-nostr-relay`,
+`/etc/sbc-nostr-relay/sbc-nostr-relay.toml`, `/var/lib/sbc-nostr-relay`, and
+the `sbc_nostr_relay_` metrics prefix.
+
+Stop and disable the old service, and back up its configuration and data
+directory. Install nostr.buzz Relay, then copy the old configuration to
 `/etc/nostr-buzz-relay/nostr-buzz-relay.toml`. Copy the contents of the old data
 directory to `/var/lib/nostr-buzz-relay` and give the `nostr-buzz-relay` system
 user and group ownership of that directory and its contents. This carries over
-the database, search index, relay signing key, and any Tor or TLS state stored
-there.
+the database, search index, relay signing key, administration data, and any Tor
+or TLS state stored there.
 
 Update `data_dir` and any configured file paths to their new locations. Copy
 files kept outside the old data directory as needed, and make sure the new
-service user can access them. Review any custom `name`, `software`, `icon`,
-and `banner` values to use the SBC defaults if desired. Run
-`sudo -u nostr-buzz-relay nostr-buzz-relay check` before starting the new service.
+service user can access them. A `write_policy_plugin` pointing at
+`/usr/local/bin/sbc-relay-read-only` becomes
+`/usr/local/bin/nostr-buzz-relay-read-only`. Review any custom `name`,
+`software`, `icon`, and `banner` values to use the nostr.buzz defaults if
+desired. Run `sudo -u nostr-buzz-relay nostr-buzz-relay check` before starting
+the new service.
+
 Update Prometheus queries and alerts to use the `nostr_buzz_relay_` prefix.
+Administrators sign in to `/admin` once more, as the session cookie was renamed.
+Once the new service runs well, remove the old package; as with any removal,
+its user and data directory stay until you delete them.
 
 ## Running from source
 
@@ -331,25 +344,30 @@ million real events and 33,613 `REQ`s from `relay.ditto.pub`, against
 ## License
 
 [GNU Affero General Public License v3.0 or later](LICENSE). nostr.buzz Relay is
-based on [Ditto Relay](https://gitworkshop.dev/soapbox.pub/ditto-relay) by Soapbox.
+based on SBC Nostr Relay, which is based on
+[Ditto Relay](https://gitworkshop.dev/soapbox.pub/ditto-relay) by Soapbox.
 
-The logo, icons, and landscape come from the [SBC brand guide](https://sbc.om/brand/).
-The bundled Bricolage Grotesque, Inter Display, and Vazirmatn fonts are distributed
-under their [SIL Open Font Licenses](assets/fonts/).
+The bee, app icon, and banner are [nostr.buzz](https://nostr.buzz) brand artwork.
+The bundled Poppins, Inter Display, and Vazirmatn fonts are distributed under
+their [SIL Open Font Licenses](assets/fonts/).
 
-### SBC container releases
+### Container image
 
-The **Build container** GitHub workflow builds and tests Linux x86-64 images on
-the existing `sbc-ci` workers. After the source version and changelog changes
-are reviewed and merged, dispatch it from `main` with the manifest version
-as its `version` input. An empty input runs validation only. Publication
-uses the job's repository-scoped GitHub token and fails if the version already
-exists.
+The [`Dockerfile`](Dockerfile) builds the relay, runs its tests, and packages it
+as a Linux image that runs as an unprivileged user. Its default configuration,
+[`contrib/container/relay.toml`](contrib/container/relay.toml), listens on
+`0.0.0.0:13131`, keeps its data in `/var/lib/nostr-buzz-relay`, and rejects
+every write until you mount a configuration of your own at
+`/etc/nostr-buzz-relay/nostr-buzz-relay.toml`.
 
-The workflow summary prints the verified
-`ghcr.io/nostr-buzz/relay@sha256:…` reference. Use that digest for
-deployment and retain it for rollback. Production procedures are in
-[sbc-erp/infra](https://github.com/sbc-apps/sbc-erp/tree/main/infra).
+```sh
+docker build -t nostr-buzz-relay .
+contrib/smoke-container.sh nostr-buzz-relay
+docker run -d -p 127.0.0.1:13131:13131 -v nostr-buzz-relay:/var/lib/nostr-buzz-relay nostr-buzz-relay
+```
+
+Deploy published images by digest rather than tag, and keep the previous digest
+for rollback.
 
 ## Administration
 

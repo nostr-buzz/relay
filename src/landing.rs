@@ -169,7 +169,7 @@ pub(crate) fn render_with_membership(info: &Value, relay_url: &str, managed: boo
         .unwrap_or_default();
 
     format!(
-        r#"<!DOCTYPE html>
+        r##"<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -206,7 +206,7 @@ pub(crate) fn render_with_membership(info: &Value, relay_url: &str, managed: boo
   <script>{SCRIPT}</script>
 </body>
 </html>
-"#
+"##
     )
 }
 
