@@ -1,0 +1,71 @@
+# The .deb and .rpm each release publishes, built by build.sh, which sets the
+# variables below and runs nfpm in a directory holding every file named here.
+# They install what an install by hand would, in the places a package belongs:
+# the binary in /usr/bin rather than /usr/local/bin, and the unit with the
+# distribution's.
+name: sbc-nostr-relay
+version: ${SBC_NOSTR_RELAY_VERSION}
+arch: ${SBC_NOSTR_RELAY_ARCH}
+platform: linux
+section: net
+priority: optional
+maintainer: SBC <post@sbc.om>
+description: High-performance Nostr relay on LMDB, with search and a web of trust
+homepage: https://github.com/sbc-apps/sbc-nostr-relay
+license: AGPL-3.0-or-later
+
+# The binary is static; systemd is for the unit, and for the scripts, which
+# create the user and data_dir with systemd-sysusers and systemd-tmpfiles.
+depends:
+  - systemd
+
+contents:
+  - src: sbc-nostr-relay
+    dst: /usr/bin/sbc-nostr-relay
+    file_info:
+      mode: 0755
+  - src: sbc-nostr-relay.service
+    dst: /usr/lib/systemd/system/sbc-nostr-relay.service
+    file_info:
+      mode: 0644
+  - src: sysusers.conf
+    dst: /usr/lib/sysusers.d/sbc-nostr-relay.conf
+    file_info:
+      mode: 0644
+  - src: tmpfiles.conf
+    dst: /usr/lib/tmpfiles.d/sbc-nostr-relay.conf
+    file_info:
+      mode: 0644
+  # Never replaced on upgrade once installed; dpkg removes it on purge.
+  - src: sbc-nostr-relay.toml
+    dst: /etc/sbc-nostr-relay/sbc-nostr-relay.toml
+    type: config|noreplace
+    file_info:
+      mode: 0644
+  - src: LICENSE
+    dst: /usr/share/doc/sbc-nostr-relay/copyright
+    packager: deb
+    file_info:
+      mode: 0644
+  - src: LICENSE
+    dst: /usr/share/licenses/sbc-nostr-relay/LICENSE
+    packager: rpm
+    file_info:
+      mode: 0644
+  - src: bricolage-grotesque-OFL.txt
+    dst: /usr/share/doc/sbc-nostr-relay/bricolage-grotesque-OFL.txt
+    file_info:
+      mode: 0644
+  - src: inter-OFL.txt
+    dst: /usr/share/doc/sbc-nostr-relay/inter-OFL.txt
+    file_info:
+      mode: 0644
+  - src: vazirmatn-OFL.txt
+    dst: /usr/share/doc/sbc-nostr-relay/vazirmatn-OFL.txt
+    file_info:
+      mode: 0644
+
+scripts:
+  postinstall: postinstall.sh
+  preremove: preremove.sh
+  postremove: postremove.sh

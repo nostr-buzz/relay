@@ -1,0 +1,3 @@
+#!/bin/sh
+# A strfry write policy plugin. jq keeps event data out of the shell.
+exec jq --unbuffered -c '{id: .event.id, action: "reject", msg: "restricted: this relay is read-only"}'

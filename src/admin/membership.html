@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Request SBC Relay membership</title>
+  <link rel="icon" href="/icon.png">
+  <link rel="stylesheet" href="/admin/login.css">
+  <script src="/membership/form.js" type="module"></script>
+</head>
+<body class="operator-login">
+  <main class="operator-login__card">
+    <div class="operator-login__brand">
+      <img class="operator-login__logo" src="/icon.png" alt="SBC" width="48" height="48">
+      <div><strong class="operator-login__name">Nostr Relay</strong><small>Apply to publish on the relay</small></div>
+    </div>
+    <div class="operator-login__form-area">
+      <div>
+        <h1>Request membership</h1>
+        <p>Sign with your Nostr browser extension. An administrator will review your request before you can publish.</p>
+      </div>
+      <form method="post" class="operator-login__form">
+        <label>Display name (optional) <input name="name" maxlength="120" autocomplete="nickname" dir="auto"></label>
+        <!-- invitation-code -->
+        <button type="submit">Sign and send request</button>
+        <p class="membership-status" role="status"></p>
+      </form>
+      <a class="operator-login__back" href="/">Back to the relay</a>
+    </div>
+  </main>
+</body>
+</html>
