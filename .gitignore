@@ -5,6 +5,8 @@
 # Local relay config and LMDB data; start from sbc-nostr-relay.example.toml
 /sbc-nostr-relay.toml
 *.mdb
+# ...but keep the vendored LMDB crate's test fixtures
+!/vendor/**/*.mdb
 
 # Secrets
 .env
