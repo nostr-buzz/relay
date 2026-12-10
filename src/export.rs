@@ -1,11 +1,11 @@
-//! `sbc-nostr-relay export`: stored events as JSON, a line each, as clients
+//! `nostr-buzz-relay export`: stored events as JSON, a line each, as clients
 //! would see them: not those expired, nor those a pending deletion covers.
 //!
 //! They're written in the order they were stored, so that importing them
 //! elsewhere stores each replaceable event's versions, and each deletion,
 //! in the order they were first. Without a filter, that's every event in
 //! the store, old versions kept as history too; with one, what it matches,
-//! or picks, as `sbc-nostr-relay delete` would find it.
+//! or picks, as `nostr-buzz-relay delete` would find it.
 //!
 //! It only reads, from a store opened [only to read](Store::open_read_only),
 //! so it never holds up the relay, and it reads in transactions of

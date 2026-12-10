@@ -10,5 +10,5 @@ case "$1" in
 esac
 
 if [ -d /run/systemd/system ]; then
-    systemctl disable --now sbc-nostr-relay.service || true
+    systemctl disable --now nostr-buzz-relay.service || true
 fi

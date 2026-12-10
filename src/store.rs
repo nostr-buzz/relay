@@ -106,7 +106,7 @@
 //! Another process only ever opens the store [to read](Store::open_read_only)
 //! while the relay runs: the relay's writer hardly ever lets go of LMDB's
 //! writer lock, so one that asked for it would wait on it indefinitely.
-//! What `sbc-nostr-relay delete` asks for, the writer [queues](Writer::delete)
+//! What `nostr-buzz-relay delete` asks for, the writer [queues](Writer::delete)
 //! for it.
 //!
 //! Each tag key with at least [`HLL_THRESHOLD`] events has a NIP-45
@@ -544,7 +544,7 @@ impl Store {
             tracing::warn!("{mismatch}");
         }
         let tables = Tables::open(&env, bodies)?;
-        // Where an older `sbc-nostr-relay delete`, which wrote the store itself,
+        // Where an older `nostr-buzz-relay delete`, which wrote the store itself,
         // left what it removed for the search indexer to delete.
         if let Some(queued) = env.remove_db("search_queue")?
             && queued > 0
@@ -2217,13 +2217,13 @@ enum Request {
     Stop,
 }
 
-/// A deletion `sbc-nostr-relay delete` asks for, and where to say it's queued.
+/// A deletion `nostr-buzz-relay delete` asks for, and where to say it's queued.
 type DeleteJob = (
     Target,
     oneshot::Sender<anyhow::Result<Arc<pending::Pending>>>,
 );
 
-/// A deletion `sbc-nostr-relay cancel` cancels, and where to say it's done.
+/// A deletion `nostr-buzz-relay cancel` cancels, and where to say it's done.
 type CancelJob = (u64, oneshot::Sender<anyhow::Result<()>>);
 
 /// Queue a deletion of what `target` covers of what's stored now.
@@ -2482,7 +2482,7 @@ impl Writer {
     }
 
     /// Queue a deletion of what `target` covers of what's stored now, as
-    /// `sbc-nostr-relay delete` asks. It's hidden once this returns; the writer
+    /// `nostr-buzz-relay delete` asks. It's hidden once this returns; the writer
     /// removes it after, between its other work, and tells the search
     /// indexer what went.
     pub async fn delete(&self, target: Target) -> anyhow::Result<Arc<pending::Pending>> {
@@ -2498,7 +2498,7 @@ impl Writer {
             .map_err(|_| anyhow!("writer thread dropped the request"))?
     }
 
-    /// Cancel deletion `id`, as `sbc-nostr-relay cancel` asks: see
+    /// Cancel deletion `id`, as `nostr-buzz-relay cancel` asks: see
     /// [`Purger::cancel`].
     pub async fn cancel(&self, id: u64) -> anyhow::Result<()> {
         let (reply, rx) = oneshot::channel();

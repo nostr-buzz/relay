@@ -8,7 +8,7 @@
 //! one at a time, as LMDB has one writer: on SATA SSDs, some 2,000 pages a
 //! second, against 77,000 in 4K records. A file's records are the size its
 //! dataset's were when it was written, so changing the dataset's isn't
-//! enough: the file has to be written anew, which `sbc-nostr-relay compact`
+//! enough: the file has to be written anew, which `nostr-buzz-relay compact`
 //! does.
 
 use std::os::unix::fs::MetadataExt;
@@ -32,7 +32,7 @@ impl std::fmt::Display for Mismatch {
         let page = page_size();
         write!(
             f,
-            "{} is kept in {}K records on ZFS, and LMDB writes {}K pages, so ZFS reads a record from disk before writing each page, which makes writing many times slower. To fix it, run `zfs set recordsize={}K {}` where ZFS is managed (on the host, for a container), then, with the relay stopped, `sbc-nostr-relay compact`, which writes the database's files anew",
+            "{} is kept in {}K records on ZFS, and LMDB writes {}K pages, so ZFS reads a record from disk before writing each page, which makes writing many times slower. To fix it, run `zfs set recordsize={}K {}` where ZFS is managed (on the host, for a container), then, with the relay stopped, `nostr-buzz-relay compact`, which writes the database's files anew",
             self.file.display(),
             self.record / 1024,
             page / 1024,
@@ -152,13 +152,13 @@ mod tests {
     fn finds_the_dataset_a_file_is_in() {
         let mountinfo = "\
 663 496 0:136 / / rw,relatime shared:223 master:1259 - zfs rpool/data/subvol-103-disk-0 rw,xattr
-664 663 0:142 / /var/lib/sbc-nostr-relay rw,noatime shared:439 - zfs rpool/data/subvol-103-disk-1 rw,xattr
-665 663 0:87 / /var/lib/sbc-nostr-relay/tmp rw,relatime shared:440 - tmpfs none rw
+664 663 0:142 / /var/lib/nostr-buzz-relay rw,noatime shared:439 - zfs rpool/data/subvol-103-disk-1 rw,xattr
+665 663 0:87 / /var/lib/nostr-buzz-relay/tmp rw,relatime shared:440 - tmpfs none rw
 666 663 0:88 / /srv/my\\040relay rw - zfs tank/my\\040relay rw
 ";
         let at = |path: &str| zfs_mount_of(mountinfo, Path::new(path));
         assert_eq!(
-            at("/var/lib/sbc-nostr-relay/db/data.mdb").as_deref(),
+            at("/var/lib/nostr-buzz-relay/db/data.mdb").as_deref(),
             Some("rpool/data/subvol-103-disk-1")
         );
         assert_eq!(
@@ -166,10 +166,10 @@ mod tests {
             Some("rpool/data/subvol-103-disk-0")
         );
         // Not the dataset over a mount of another kind in it.
-        assert_eq!(at("/var/lib/sbc-nostr-relay/tmp/x"), None);
+        assert_eq!(at("/var/lib/nostr-buzz-relay/tmp/x"), None);
         // Nor one whose path only begins the same.
         assert_eq!(
-            at("/var/lib/sbc-nostr-relay-2/x").as_deref(),
+            at("/var/lib/nostr-buzz-relay-2/x").as_deref(),
             Some("rpool/data/subvol-103-disk-0")
         );
         assert_eq!(at("/srv/my relay/db").as_deref(), Some("tank/my relay"));

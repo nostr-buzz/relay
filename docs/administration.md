@@ -45,12 +45,12 @@ Use the bootstrap credential on `POST /api/v1/admin/api-tokens` to mint a scoped
 When two-factor login is configured, provide a fresh `X-Admin-TOTP` header on requests using the bootstrap credential. Scoped API tokens and established browser sessions have their own expiration and revocation controls.
 
 ```sh
-curl --fail-with-body -sS https://relay.sbc.om/api/v1/admin/statistics \
+curl --fail-with-body -sS https://relay.nostr.buzz/api/v1/admin/statistics \
   -H "Authorization: Bearer ${RELAY_API_TOKEN}"
 ```
 
 ```ts
-const response = await fetch("https://relay.sbc.om/api/v1/admin/statistics", {
+const response = await fetch("https://relay.nostr.buzz/api/v1/admin/statistics", {
   headers: { Authorization: `Bearer ${process.env.RELAY_API_TOKEN}` },
 });
 if (!response.ok) throw new Error(`Relay API returned ${response.status}`);
@@ -63,7 +63,7 @@ import os
 from urllib.request import Request, urlopen
 
 request = Request(
-    "https://relay.sbc.om/api/v1/admin/statistics",
+    "https://relay.nostr.buzz/api/v1/admin/statistics",
     headers={"Authorization": f"Bearer {os.environ['RELAY_API_TOKEN']}"},
 )
 with urlopen(request, timeout=10) as response:

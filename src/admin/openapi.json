@@ -1,13 +1,13 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "SBC Nostr Relay Management API",
+    "title": "nostr.buzz Relay Management API",
     "version": "1.0.0",
     "description": "Service-local administration. Configure administration and mint a scoped bearer token before using this API."
   },
   "servers": [
     {
-      "url": "https://relay.sbc.om/api/v1/admin"
+      "url": "https://relay.nostr.buzz/api/v1/admin"
     }
   ],
   "security": [

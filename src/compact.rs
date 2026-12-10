@@ -1,4 +1,4 @@
-//! `sbc-nostr-relay compact`: a copy of the main environment holding only what's
+//! `nostr-buzz-relay compact`: a copy of the main environment holding only what's
 //! live, packed in order.
 //!
 //! LMDB never shrinks its file, and reuses what's freed only page by page,
@@ -424,7 +424,7 @@ pub fn in_place(
     for old in [&old, &dir.join(BODIES_DIR).join(OLD_FILE)] {
         if old.exists() {
             bail!(
-                "{} is there, left by an earlier compact: once the database is known good, free it with `sbc-nostr-relay free-old`",
+                "{} is there, left by an earlier compact: once the database is known good, free it with `nostr-buzz-relay free-old`",
                 old.display()
             );
         }

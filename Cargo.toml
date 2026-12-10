@@ -1,10 +1,10 @@
 [package]
-name = "sbc-nostr-relay"
+name = "nostr-buzz-relay"
 version = "2.6.3"
 edition = "2024"
 description = "High-performance Nostr relay on LMDB, with search and a web of trust"
 license = "AGPL-3.0-or-later"
-repository = "https://github.com/sbc-apps/sbc-nostr-relay"
+repository = "https://github.com/nostr-buzz/relay"
 
 [dependencies]
 anyhow = "1.0.104"

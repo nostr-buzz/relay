@@ -2,8 +2,8 @@
 //!
 //! The running relay holds an exclusive `flock` on [`LOCK_FILE`] in the
 //! database's directory, and answers on the Unix socket [`SOCKET_FILE`]
-//! beside it, which only its own user may connect to. `sbc-nostr-relay delete`
-//! and `sbc-nostr-relay import` ask it there to delete and to store, so that the
+//! beside it, which only its own user may connect to. `nostr-buzz-relay delete`
+//! and `nostr-buzz-relay import` ask it there to delete and to store, so that the
 //! relay's own writer does it (see [`crate::delete`] and [`crate::import`]).
 //! When nothing answers, they take the lock themselves, and a relay starting
 //! meanwhile waits for them.
@@ -116,7 +116,7 @@ impl Lock {
         let (file, path) = open(db)?;
         if !flock(&file, libc::LOCK_EX | libc::LOCK_NB)? {
             tracing::info!(
-                "waiting for the lock on {}: a sbc-nostr-relay delete, or another relay, is using the database",
+                "waiting for the lock on {}: a nostr-buzz-relay delete, or another relay, is using the database",
                 path.display()
             );
             flock(&file, libc::LOCK_EX)?;

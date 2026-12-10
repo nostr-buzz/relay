@@ -458,12 +458,12 @@ struct Out(String);
 
 impl Out {
     fn metric(&mut self, name: &str, kind: &str, help: &str, values: &[(&str, f64)]) {
-        let _ = writeln!(self.0, "# HELP sbc_nostr_relay_{name} {help}");
-        let _ = writeln!(self.0, "# TYPE sbc_nostr_relay_{name} {kind}");
+        let _ = writeln!(self.0, "# HELP nostr_buzz_relay_{name} {help}");
+        let _ = writeln!(self.0, "# TYPE nostr_buzz_relay_{name} {kind}");
         for (labels, value) in values {
             let _ = match labels.is_empty() {
-                true => writeln!(self.0, "sbc_nostr_relay_{name} {value}"),
-                false => writeln!(self.0, "sbc_nostr_relay_{name}{{{labels}}} {value}"),
+                true => writeln!(self.0, "nostr_buzz_relay_{name} {value}"),
+                false => writeln!(self.0, "nostr_buzz_relay_{name}{{{labels}}} {value}"),
             };
         }
     }
@@ -473,24 +473,24 @@ impl Out {
     }
 
     fn histogram(&mut self, name: &str, help: &str, histogram: &Histogram) {
-        let _ = writeln!(self.0, "# HELP sbc_nostr_relay_{name} {help}");
-        let _ = writeln!(self.0, "# TYPE sbc_nostr_relay_{name} histogram");
+        let _ = writeln!(self.0, "# HELP nostr_buzz_relay_{name} {help}");
+        let _ = writeln!(self.0, "# TYPE nostr_buzz_relay_{name} histogram");
         let mut below = 0;
         for (bound, bucket) in BOUNDS.iter().zip(&histogram.buckets) {
             below += bucket.get();
             let _ = writeln!(
                 self.0,
-                "sbc_nostr_relay_{name}_bucket{{le=\"{bound}\"}} {below}"
+                "nostr_buzz_relay_{name}_bucket{{le=\"{bound}\"}} {below}"
             );
         }
         let count = histogram.count.get();
         let _ = writeln!(
             self.0,
-            "sbc_nostr_relay_{name}_bucket{{le=\"+Inf\"}} {count}"
+            "nostr_buzz_relay_{name}_bucket{{le=\"+Inf\"}} {count}"
         );
         let sum = histogram.micros.get() as f64 / 1e6;
-        let _ = writeln!(self.0, "sbc_nostr_relay_{name}_sum {sum}");
-        let _ = writeln!(self.0, "sbc_nostr_relay_{name}_count {count}");
+        let _ = writeln!(self.0, "nostr_buzz_relay_{name}_sum {sum}");
+        let _ = writeln!(self.0, "nostr_buzz_relay_{name}_count {count}");
     }
 
     fn timer(&mut self, name: &str, what: &str, timer: &Timer) {
@@ -781,17 +781,17 @@ mod tests {
         put(&store, &signed(1, 101, 1, vec![], "there"));
         let text = render(&store, None).unwrap();
 
-        assert_eq!(sample(&text, "sbc_nostr_relay_stored_events"), 2.0);
-        assert_eq!(sample(&text, r#"sbc_nostr_relay_backlog{work="wot"}"#), 0.0);
+        assert_eq!(sample(&text, "nostr_buzz_relay_stored_events"), 2.0);
+        assert_eq!(sample(&text, r#"nostr_buzz_relay_backlog{work="wot"}"#), 0.0);
         assert!(!text.contains(r#"work="search""#));
         for env in ["main", "bodies"] {
             let used = sample(
                 &text,
-                &format!(r#"sbc_nostr_relay_lmdb_used_bytes{{env="{env}"}}"#),
+                &format!(r#"nostr_buzz_relay_lmdb_used_bytes{{env="{env}"}}"#),
             );
             let map = sample(
                 &text,
-                &format!(r#"sbc_nostr_relay_lmdb_map_bytes{{env="{env}"}}"#),
+                &format!(r#"nostr_buzz_relay_lmdb_map_bytes{{env="{env}"}}"#),
             );
             assert!(0.0 < used && used <= map, "{env}");
         }
@@ -820,18 +820,18 @@ mod tests {
         out.histogram("h", "A test.", &histogram);
         let text = out.0;
         assert_eq!(
-            sample(&text, r#"sbc_nostr_relay_h_bucket{le="0.001"}"#),
+            sample(&text, r#"nostr_buzz_relay_h_bucket{le="0.001"}"#),
             1.0
         );
         assert_eq!(
-            sample(&text, r#"sbc_nostr_relay_h_bucket{le="0.005"}"#),
+            sample(&text, r#"nostr_buzz_relay_h_bucket{le="0.005"}"#),
             3.0
         );
-        assert_eq!(sample(&text, r#"sbc_nostr_relay_h_bucket{le="0.25"}"#), 4.0);
-        assert_eq!(sample(&text, r#"sbc_nostr_relay_h_bucket{le="60"}"#), 4.0);
-        assert_eq!(sample(&text, r#"sbc_nostr_relay_h_bucket{le="+Inf"}"#), 5.0);
-        assert_eq!(sample(&text, "sbc_nostr_relay_h_count"), 5.0);
-        assert!(sample(&text, "sbc_nostr_relay_h_sum") > 120.0);
+        assert_eq!(sample(&text, r#"nostr_buzz_relay_h_bucket{le="0.25"}"#), 4.0);
+        assert_eq!(sample(&text, r#"nostr_buzz_relay_h_bucket{le="60"}"#), 4.0);
+        assert_eq!(sample(&text, r#"nostr_buzz_relay_h_bucket{le="+Inf"}"#), 5.0);
+        assert_eq!(sample(&text, "nostr_buzz_relay_h_count"), 5.0);
+        assert!(sample(&text, "nostr_buzz_relay_h_sum") > 120.0);
     }
 
     #[test]

@@ -9,18 +9,18 @@ use clap::{Parser, Subcommand};
 use tokio::net::{TcpListener, TcpStream};
 use tracing_subscriber::EnvFilter;
 
-use sbc_nostr_relay::config::{Config, Environment};
-use sbc_nostr_relay::import::{Importer, Tally};
-use sbc_nostr_relay::pending::Target;
-use sbc_nostr_relay::purge::Purger;
-use sbc_nostr_relay::rank::Rank;
-use sbc_nostr_relay::relay::AppState;
-use sbc_nostr_relay::search::SearchIndex;
-use sbc_nostr_relay::store::{BODIES_DIR, History, IndexedTags, Store, Writer};
-use sbc_nostr_relay::tls::{self, Tls};
-use sbc_nostr_relay::tor::{self, OnionKey, Tor};
-use sbc_nostr_relay::wot::Wot;
-use sbc_nostr_relay::{compact, control, delete, facets, key, metrics, relay, repack, trends};
+use nostr_buzz_relay::config::{Config, Environment};
+use nostr_buzz_relay::import::{Importer, Tally};
+use nostr_buzz_relay::pending::Target;
+use nostr_buzz_relay::purge::Purger;
+use nostr_buzz_relay::rank::Rank;
+use nostr_buzz_relay::relay::AppState;
+use nostr_buzz_relay::search::SearchIndex;
+use nostr_buzz_relay::store::{BODIES_DIR, History, IndexedTags, Store, Writer};
+use nostr_buzz_relay::tls::{self, Tls};
+use nostr_buzz_relay::tor::{self, OnionKey, Tor};
+use nostr_buzz_relay::wot::Wot;
+use nostr_buzz_relay::{compact, control, delete, facets, key, metrics, relay, repack, trends};
 
 /// How many threads `compact` reads ahead on, unless told.
 const COMPACT_THREADS: usize = 32;
@@ -160,8 +160,8 @@ fn store_settings(config: &Config) -> anyhow::Result<(IndexedTags, History, Opti
 fn check(config: &Config, json: bool) -> anyhow::Result<()> {
     let key = key::read(&config.secret_key_file)?.map(|keypair| key::pubkey(&keypair));
     let files =
-        sbc_nostr_relay::checkpoint::files(&config.db_path, &[&config.db_path.join(BODIES_DIR)]);
-    let mismatches = sbc_nostr_relay::storage::check(&files);
+        nostr_buzz_relay::checkpoint::files(&config.db_path, &[&config.db_path.join(BODIES_DIR)]);
+    let mismatches = nostr_buzz_relay::storage::check(&files);
     let tls = config
         .tls
         .as_ref()
@@ -249,7 +249,7 @@ fn check(config: &Config, json: bool) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// `sbc-nostr-relay delete`: see [`delete`]. The running relay is asked to
+/// `nostr-buzz-relay delete`: see [`delete`]. The running relay is asked to
 /// queue it, if there is one, and does it in the background; else it's done
 /// here and now, holding the [`control::Lock`] so that no relay starts
 /// meanwhile.
@@ -261,7 +261,7 @@ fn delete(
 ) -> anyhow::Result<()> {
     let indexed_tags = IndexedTags::new(config.indexed_tags.clone())?;
     // Checked here, so a mistake is told before anything's asked.
-    let filter = delete::filter(json, age, sbc_nostr_relay::event::now(), &indexed_tags)?;
+    let filter = delete::filter(json, age, nostr_buzz_relay::event::now(), &indexed_tags)?;
     if dry_run {
         let store = open_read_only(config)?;
         println!("would delete {} events", delete::count(&store, &filter)?);
@@ -319,7 +319,7 @@ fn delete_now(config: &Config, store: &Arc<Store>, target: Target) -> anyhow::Re
     Ok(())
 }
 
-/// `sbc-nostr-relay delete --ids`: as [`delete`], of the events whose ids are
+/// `nostr-buzz-relay delete --ids`: as [`delete`], of the events whose ids are
 /// read from `file`, or stdin, picked as they're stored now.
 fn delete_ids(config: &Config, file: PathBuf, dry_run: bool) -> anyhow::Result<()> {
     let ids = match file.as_os_str() == "-" {
@@ -356,7 +356,7 @@ fn delete_ids(config: &Config, file: PathBuf, dry_run: bool) -> anyhow::Result<(
     delete_now(config, &store, target)
 }
 
-/// `sbc-nostr-relay deletions`: what's pending, as kept, which the relay
+/// `nostr-buzz-relay deletions`: what's pending, as kept, which the relay
 /// commits as it goes, so that it's read as well with the relay running.
 fn deletions(config: &Config, json: bool) -> anyhow::Result<()> {
     let listed = open_read_only(config)?.list_pending()?;
@@ -374,7 +374,7 @@ fn deletions(config: &Config, json: bool) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// `sbc-nostr-relay cancel`: the running relay is asked to cancel it, if there
+/// `nostr-buzz-relay cancel`: the running relay is asked to cancel it, if there
 /// is one; else it's done here, holding the [`control::Lock`].
 fn cancel(config: &Config, id: u64) -> anyhow::Result<()> {
     let socket = control::socket_path(&config.db_path);
@@ -392,14 +392,14 @@ fn cancel(config: &Config, id: u64) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// `sbc-nostr-relay export`: see [`export`].
+/// `nostr-buzz-relay export`: see [`export`].
 fn export(config: &Config, json: Option<&str>) -> anyhow::Result<()> {
     let store = open_read_only(config)?;
     let filter = match json {
         Some(json) => Some(delete::filter(
             Some(json),
             None,
-            sbc_nostr_relay::event::now(),
+            nostr_buzz_relay::event::now(),
             &store.indexed_tags,
         )?),
         None => None,
@@ -413,7 +413,7 @@ fn export(config: &Config, json: Option<&str>) -> anyhow::Result<()> {
         }
     };
     let mut out = std::io::BufWriter::with_capacity(1 << 20, std::io::stdout().lock());
-    match sbc_nostr_relay::export::export(&store, filter.as_ref(), &mut out, progress) {
+    match nostr_buzz_relay::export::export(&store, filter.as_ref(), &mut out, progress) {
         Ok(written) => {
             eprintln!("exported {written} events");
             Ok(())
@@ -430,7 +430,7 @@ fn export(config: &Config, json: Option<&str>) -> anyhow::Result<()> {
     }
 }
 
-/// `sbc-nostr-relay import`: see [`import`]. The running relay is asked to
+/// `nostr-buzz-relay import`: see [`import`]. The running relay is asked to
 /// store the events, if there is one; else they're stored here, holding
 /// the [`control::Lock`] so that no relay starts meanwhile.
 async fn import(config: &Config, file: Option<PathBuf>, verify: bool) -> anyhow::Result<()> {
@@ -521,7 +521,7 @@ fn say_imported(tally: &Tally) {
     }
 }
 
-/// `sbc-nostr-relay compact`: see [`compact`]. With `--from` and `--into`, the
+/// `nostr-buzz-relay compact`: see [`compact`]. With `--from` and `--into`, the
 /// database in `--from` (stopped, or a snapshot) is copied into `--into`,
 /// and nothing else is done. Else the relay's own database is compacted in
 /// place, with no relay running, and with `bodies`, its event records too.
@@ -575,7 +575,7 @@ fn compact(
             }
             for old in old {
                 println!(
-                    "the old file is {}: once the relay runs well on the new one, free it with `sbc-nostr-relay free-old`",
+                    "the old file is {}: once the relay runs well on the new one, free it with `nostr-buzz-relay free-old`",
                     old.display()
                 );
             }
@@ -595,7 +595,7 @@ fn compact(
     Ok(())
 }
 
-/// `sbc-nostr-relay repack`: see [`repack`]. The running relay is asked to do
+/// `nostr-buzz-relay repack`: see [`repack`]. The running relay is asked to do
 /// it; with none running, it's done here, and a relay started meanwhile
 /// waits.
 fn repack(config: &Config, threads: usize, bodies: bool) -> anyhow::Result<()> {
@@ -629,7 +629,7 @@ fn repack(config: &Config, threads: usize, bodies: bool) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// `sbc-nostr-relay free-old`: free the old files `compact` kept, a little at a
+/// `nostr-buzz-relay free-old`: free the old files `compact` kept, a little at a
 /// time.
 fn free_old(config: &Config) -> anyhow::Result<()> {
     let db = &config.db_path;
@@ -743,7 +743,7 @@ async fn serve(config: Config, store: Arc<Store>) -> anyhow::Result<()> {
                 .db_path
                 .parent()
                 .context("relay data directory is missing")?;
-            sbc_nostr_relay::admin::Admin::load(
+            nostr_buzz_relay::admin::Admin::load(
                 data_dir,
                 file,
                 config.admin_totp_secret_file.as_deref(),
@@ -840,7 +840,7 @@ fn nodelay(tcp: &TcpStream) {
 /// The command line.
 #[derive(Parser)]
 #[command(
-    name = "sbc-nostr-relay",
+    name = "nostr-buzz-relay",
     version,
     about = "A high-performance Nostr relay on LMDB, with search and a web of trust",
     long_about = "A high-performance Nostr relay on LMDB, with search and a web of trust.
@@ -853,8 +853,8 @@ as the relay's own user, with its config.",
     subcommand_value_name = "COMMAND",
 )]
 struct Args {
-    /// The config file [default: ~/.config/sbc-nostr-relay/sbc-nostr-relay.toml,
-    /// else /etc/sbc-nostr-relay/sbc-nostr-relay.toml]
+    /// The config file [default: ~/.config/nostr-buzz-relay/nostr-buzz-relay.toml,
+    /// else /etc/nostr-buzz-relay/nostr-buzz-relay.toml]
     #[arg(short, long, global = true, value_name = "PATH")]
     config: Option<PathBuf>,
     #[command(subcommand)]
@@ -863,9 +863,9 @@ struct Args {
 
 const CONFIG_HELP: &str = "\
 The config file is TOML, and only `url` must be set. \
-sbc-nostr-relay.example.toml lists every setting with its default.
+nostr-buzz-relay.example.toml lists every setting with its default.
 
-Run `sbc-nostr-relay help <COMMAND>` for more on each command.";
+Run `nostr-buzz-relay help <COMMAND>` for more on each command.";
 
 #[derive(Subcommand)]
 enum Command {
@@ -910,7 +910,7 @@ with.
 While the relay runs, `delete` returns as soon as the relay has queued \
 the deletion. From then on no client sees what it matches, and the relay \
 removes it in the background, saying how it goes in its log and in \
-`sbc-nostr-relay deletions`. With the relay stopped, `delete` removes the \
+`nostr-buzz-relay deletions`. With the relay stopped, `delete` removes the \
 events itself, there and then, and a relay started meanwhile waits for \
 it.
 
@@ -922,10 +922,10 @@ each event out of every index in turn.
 Only events stored before the deletion was asked for are deleted, and \
 nothing stops them from being published again.",
         after_help = "Examples:
-  sbc-nostr-relay delete --filter '{\"#t\":[\"spam\"]}' --dry-run
-  sbc-nostr-relay delete --filter '{\"kinds\":[1]}' --age 7776000
-  sbc-nostr-relay delete --filter '{\"kinds\":[1],\"search\":\"sort:top\",\"limit\":100}'
-  sbc-nostr-relay delete --ids spam.txt"
+  nostr-buzz-relay delete --filter '{\"#t\":[\"spam\"]}' --dry-run
+  nostr-buzz-relay delete --filter '{\"kinds\":[1]}' --age 7776000
+  nostr-buzz-relay delete --filter '{\"kinds\":[1],\"search\":\"sort:top\",\"limit\":100}'
+  nostr-buzz-relay delete --ids spam.txt"
     )]
     Delete {
         /// A NIP-01 filter, as JSON
@@ -950,19 +950,19 @@ nothing stops them from being published again.",
 line, as clients would see them: not those expired, nor those a pending \
 deletion covers.
 
-They're written in the order they were stored, so that `sbc-nostr-relay \
+They're written in the order they were stored, so that `nostr-buzz-relay \
 import`, or another relay, stores them in the order they first were. \
 Without --filter, that's every event, old versions of replaceable events \
 kept as history too. With it, it's what the filter matches, as \
-`sbc-nostr-relay delete` would find it: search text and extensions too, and \
+`nostr-buzz-relay delete` would find it: search text and extensions too, and \
 with a `limit`, the events it picks.
 
 It only reads the database, so it's safe to run while the relay runs. \
 How it's going is said on stderr.",
         after_help = "Examples:
-  sbc-nostr-relay export > backup.jsonl
-  sbc-nostr-relay export --filter '{\"authors\":[\"<hex pubkey>\"]}' | gzip > alice.jsonl.gz
-  sbc-nostr-relay -c old.toml export | sbc-nostr-relay -c new.toml import"
+  nostr-buzz-relay export > backup.jsonl
+  nostr-buzz-relay export --filter '{\"authors\":[\"<hex pubkey>\"]}' | gzip > alice.jsonl.gz
+  nostr-buzz-relay -c old.toml export | nostr-buzz-relay -c new.toml import"
     )]
     Export {
         /// Only what this NIP-01 filter matches, as JSON
@@ -973,7 +973,7 @@ How it's going is said on stderr.",
     /// Store events read as JSON lines, from a file or stdin
     #[command(
         long_about = "Store events read as JSON, an event a line, from a \
-file or stdin, as `sbc-nostr-relay export` writes them.
+file or stdin, as `nostr-buzz-relay export` writes them.
 
 They're stored as a client's would be, in the order they're read, so \
 that a replaceable event's versions, and NIP-09 deletions and what they \
@@ -988,9 +988,9 @@ for it. Run it with the relay's own config, as the relay's user.
 
 It says, at the end, how many were stored, and why any were refused.",
         after_help = "Examples:
-  sbc-nostr-relay import backup.jsonl
-  zcat alice.jsonl.gz | sbc-nostr-relay import
-  sbc-nostr-relay -c old.toml export | sbc-nostr-relay -c new.toml import"
+  nostr-buzz-relay import backup.jsonl
+  zcat alice.jsonl.gz | nostr-buzz-relay import
+  nostr-buzz-relay -c old.toml export | nostr-buzz-relay -c new.toml import"
     )]
     Import {
         /// The file to read, or - for stdin [default: stdin]
@@ -1004,7 +1004,7 @@ It says, at the end, how many were stored, and why any were refused.",
 
     /// List the deletions queued and not yet done
     #[command(long_about = "List the deletions queued and not yet done, \
-with how far removing each has got: those `sbc-nostr-relay delete` asked \
+with how far removing each has got: those `nostr-buzz-relay delete` asked \
 for, NIP-09 deletions, and NIP-62 requests to vanish.
 
 What a queued deletion covers is hidden from clients already. This only \
@@ -1017,7 +1017,7 @@ reads the database, so it's safe to run while the relay runs.")]
 
     /// Cancel a queued deletion
     #[command(
-        long_about = "Cancel a queued deletion, by the id `sbc-nostr-relay \
+        long_about = "Cancel a queued deletion, by the id `nostr-buzz-relay \
 deletions` lists it under, leaving the rest queued.
 
 What it's removed already stays removed, and what it hasn't is shown to \
@@ -1029,11 +1029,11 @@ only finishing leaves them whole: `deletions` says when one is.
 While the relay runs, it's asked to cancel it. With the relay stopped, \
 it's done here, and a relay started meanwhile waits.",
         after_help = "Example:
-  sbc-nostr-relay deletions
-  sbc-nostr-relay cancel 32253"
+  nostr-buzz-relay deletions
+  nostr-buzz-relay cancel 32253"
     )]
     Cancel {
-        /// The deletion's id, as `sbc-nostr-relay deletions` lists it
+        /// The deletion's id, as `nostr-buzz-relay deletions` lists it
         #[arg(value_name = "ID")]
         id: u64,
     },
@@ -1048,7 +1048,7 @@ what's left is spread thinly through it, less of it stays in memory, and \
 the relay reads the disk more. Compacting needs the relay stopped, and \
 room for the new file, about the size of what's live. The old file is \
 kept beside it, as db/data.mdb.old: once the relay runs well on the \
-new one, free it with `sbc-nostr-relay free-old`. Event records are left as they are, unless a file \
+new one, free it with `nostr-buzz-relay free-old`. Event records are left as they are, unless a file \
 written anew would suit ZFS better, or --bodies is given.
 
 With --bodies, event records (db/bodies) are compacted too, their old \
@@ -1059,9 +1059,9 @@ a page can't use.
 With --from and --into, it only copies the database in --from, which \
 must be stopped or a snapshot, into --into, to see how long it takes.",
         after_help = "Example:
-  systemctl stop sbc-nostr-relay
-  sudo -u sbc-nostr-relay sbc-nostr-relay compact
-  systemctl start sbc-nostr-relay"
+  systemctl stop nostr-buzz-relay
+  sudo -u nostr-buzz-relay nostr-buzz-relay compact
+  systemctl start nostr-buzz-relay"
     )]
     Compact {
         /// Copy the database in this directory, rather than the relay's
@@ -1103,8 +1103,8 @@ The indexes (db/data.mdb) are compacted, or with --bodies, the event \
 records (db/bodies) instead. With the relay stopped, it's done here, and \
 a relay started meanwhile waits.",
         after_help = "Example:
-  sudo -u sbc-nostr-relay sbc-nostr-relay repack
-  sudo -u sbc-nostr-relay sbc-nostr-relay repack --bodies"
+  sudo -u nostr-buzz-relay nostr-buzz-relay repack
+  sudo -u nostr-buzz-relay nostr-buzz-relay repack --bodies"
     )]
     Repack {
         /// How many threads read ahead
@@ -1128,7 +1128,7 @@ can take many minutes. This cuts each file short from its end a step at \
 a time, resting between, so the relay's writes go on. It can run with \
 the relay running or stopped, and stopped partway, run again.",
         after_help = "Example:
-  sudo -u sbc-nostr-relay sbc-nostr-relay free-old"
+  sudo -u nostr-buzz-relay nostr-buzz-relay free-old"
     )]
     FreeOld,
 }
@@ -1138,8 +1138,8 @@ enum ConfigCommand {
     /// Print the path of the config file in use
     #[command(long_about = "Print the path of the config file in use: the \
 one --config names, or else the first of \
-~/.config/sbc-nostr-relay/sbc-nostr-relay.toml and \
-/etc/sbc-nostr-relay/sbc-nostr-relay.toml that exists. It's printed whether or \
+~/.config/nostr-buzz-relay/nostr-buzz-relay.toml and \
+/etc/nostr-buzz-relay/nostr-buzz-relay.toml that exists. It's printed whether or \
 not the file is valid.")]
     Path,
     /// Print the settings in effect, defaults filled in, as TOML
@@ -1167,7 +1167,7 @@ mod tests {
     use clap::CommandFactory;
 
     fn parse(args: &str) -> Result<Args, clap::Error> {
-        Args::try_parse_from(std::iter::once("sbc-nostr-relay").chain(args.split_whitespace()))
+        Args::try_parse_from(std::iter::once("nostr-buzz-relay").chain(args.split_whitespace()))
     }
 
     #[test]

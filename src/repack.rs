@@ -1,4 +1,4 @@
-//! `sbc-nostr-relay repack`: [compacting](crate::compact) the database while
+//! `nostr-buzz-relay repack`: [compacting](crate::compact) the database while
 //! the relay runs.
 //!
 //! The copy is made as `compact` makes it, of the environment as it was
@@ -248,7 +248,7 @@ fn run(
     let unopened = env.unopened_tables(which)?;
     ensure!(
         unopened.is_empty(),
-        "{} has tables the relay doesn't use ({}): with the relay stopped, `sbc-nostr-relay compact` copies them too",
+        "{} has tables the relay doesn't use ({}): with the relay stopped, `nostr-buzz-relay compact` copies them too",
         dir.join(DATA_FILE).display(),
         unopened.join(", ")
     );

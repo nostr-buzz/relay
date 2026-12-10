@@ -11,7 +11,7 @@ use axum::{
 };
 use serde_json::{Value, json};
 
-const PURPOSE: &str = "sbc-relay-membership";
+const PURPOSE: &str = "nostr-buzz-relay-membership";
 const TTL: u32 = 300;
 
 pub(super) fn routes() -> Router<App> {

@@ -1,20 +1,20 @@
-# SBC Nostr Relay under systemd, for the release binary installed by hand. The
+# nostr.buzz Relay under systemd, for the release binary installed by hand. The
 # .deb and .rpm install this unit too, with the binary in /usr/bin.
 #
-# Expects /usr/local/bin/sbc-nostr-relay, a `sbc-nostr-relay` system user, and its
-# configuration in /etc/sbc-nostr-relay/sbc-nostr-relay.toml with data_dir set to
-# /var/lib/sbc-nostr-relay.
+# Expects /usr/local/bin/nostr-buzz-relay, a `nostr-buzz-relay` system user, and its
+# configuration in /etc/nostr-buzz-relay/nostr-buzz-relay.toml with data_dir set to
+# /var/lib/nostr-buzz-relay.
 
 [Unit]
-Description=SBC Nostr Relay
+Description=nostr.buzz Relay
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-User=sbc-nostr-relay
-Group=sbc-nostr-relay
-ExecStart=/usr/local/bin/sbc-nostr-relay --config /etc/sbc-nostr-relay/sbc-nostr-relay.toml
+User=nostr-buzz-relay
+Group=nostr-buzz-relay
+ExecStart=/usr/local/bin/nostr-buzz-relay --config /etc/nostr-buzz-relay/nostr-buzz-relay.toml
 Restart=on-failure
 RestartSec=5s
 # Every client holds a WebSocket open.
@@ -30,7 +30,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/lib/sbc-nostr-relay
+ReadWritePaths=/var/lib/nostr-buzz-relay
 
 [Install]
 WantedBy=multi-user.target
