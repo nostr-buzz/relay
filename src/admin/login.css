@@ -95,8 +95,8 @@ body.operator-login { margin: 0; }
   gap: clamp(2rem, 6vw, 6rem);
   padding: clamp(1.5rem, 4vw, 3.25rem);
   background:
-    linear-gradient(to top, #131313 0%, rgb(19 19 19 / 0.82) 34%, rgb(19 19 19 / 0) 70%),
-    url("/banner.jpg") 82% 38% / cover no-repeat,
+    linear-gradient(to top, #131313 0%, rgb(19 19 19 / 0.82) 30%, rgb(19 19 19 / 0) 62%),
+    url("/banner.jpg") 74% 0 / 158% auto no-repeat,
     #131313;
   color: #fff;
 }
@@ -204,7 +204,7 @@ body.operator-login { margin: 0; }
 
 @media (max-width: 720px) {
   .operator-login__card { grid-template-columns: minmax(0, 1fr); min-block-size: auto; }
-  .operator-login__brand { gap: 1.4rem; min-block-size: 15rem; background-position: 0 0, 88% 42%, 0 0; }
+  .operator-login__brand { gap: 1.4rem; min-block-size: 15rem; background-position: 0 0, 92% 30%, 0 0; background-size: auto, cover, auto; }
   .operator-login__name { max-inline-size: none; }
   .operator-login__form-area { gap: 1.4rem; }
 }
